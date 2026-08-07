@@ -56,6 +56,7 @@
       '\u00a1Qu\u00e9 bien que hace pis!',
       '\u00bfMeaste en el pa\u00f1al?',
       '\u00a1Qu\u00e9 lindo, rickesitos!',
+      '\u00a1Ay, un pichicito!',
     ],
     iriPooLines: [
       '\u00a1Pero qu\u00e9 caquita m\u00e1s divina!',
@@ -63,6 +64,7 @@
       '\u00a1Muy bien, Rickyto precioso!',
       '\u00a1Qu\u00e9 muchachito m\u00e1s malo!',
       '\u00a1Divino, risitos de oro!',
+      '\u00a1Qu\u00e9 muchachito m\u00e1s bonito!',
     ],
     santiPeeLines: [
       '\u00a1Bien ah\u00ed, Rickyto!',
@@ -70,6 +72,7 @@
       'Eso, campe\u00f3n, afuera se hace',
       '\u00bfMeaste en el pa\u00f1al, malote?',
       '\u00a1Eso, Dr. Rickyto!',
+      'Esto no es 18 de Julio, Rickyto',
     ],
     santiPooLines: [
       '\u00a1Tremenda caca, campe\u00f3n!',
