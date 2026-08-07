@@ -428,251 +428,251 @@
   }
 
   // ------------------------------------------------------------------ humans
-  // 25x54 logical grid (100x216 canvas). Feet on bottom row (53).
+  // 25x43 logical grid (100x172 canvas). Feet on bottom row (42).
 
   function drawHumanWalk(G, C, swap) {
     // hair (back mass for long hair, cap for short)
     if (C.longHair) {
-      G.r(7, 1, 11, 20, C.hair);
-      G.r(7, 2, 2, 16, C.hairDark);
-      G.r(14, 3, 2, 9, C.hairLight);
+      G.r(6, 1, 13, 18, C.hair);
+      G.r(6, 2, 2, 15, C.hairDark);
+      G.r(15, 3, 2, 9, C.hairLight);
     } else {
-      G.r(8, 1, 10, 3, C.hair);
-      G.r(8, 3, 10, 1, C.hairDark);
-      G.r(8, 4, 1, 2, C.hair);
+      G.r(7, 1, 11, 3, C.hair);
+      G.r(7, 3, 11, 1, C.hairDark);
+      G.r(7, 4, 1, 2, C.hair);
       G.r(17, 4, 1, 2, C.hair);
     }
 
     // neck
     G.r(11, 12, 3, 2, SKIN);
 
-    var lx = swap ? [9, 12] : [7, 14];
+    var lx = swap ? [8, 12] : [6, 15];
 
     if (C.longSweater) {
       // red pants: legs first (walk1: split / walk2: together), sweater covers the upper half
-      G.r(lx[0], 32, 3, 19, C.pants);
-      G.r(lx[1], 32, 3, 19, C.pants);
-      G.r(lx[0] + 2, 32, 1, 19, C.pantsDark);
-      G.r(lx[1], 32, 1, 19, C.pantsDark);
+      G.r(lx[0], 31, 4, 9, C.pants);
+      G.r(lx[1], 31, 4, 9, C.pants);
+      G.r(lx[0] + 3, 31, 1, 9, C.pantsDark);
+      G.r(lx[1], 31, 1, 9, C.pantsDark);
 
-      // long green sweater: torso + flared skirt down to the knees (rows 14-40)
-      G.r(9, 14, 7, 14, C.shirt);       // upper torso (rows 14-27)
-      G.r(9, 14, 7, 1, C.shirtDark);    // collar
-      G.r(7, 27, 10, 14, C.shirt);      // flared skirt, wider than waist (x7-16, rows 27-40)
-      G.r(7, 27, 1, 14, C.shirtDark);   // side shading
-      G.r(16, 27, 1, 14, C.shirtDark);
-      G.r(7, 40, 10, 1, C.shirtDark);   // hem
+      // long green sweater: torso + flared skirt down to the knees (rows 14-35)
+      G.r(7, 14, 11, 12, C.shirt);      // upper torso (rows 14-25)
+      G.r(7, 14, 11, 1, C.shirtDark);   // collar
+      G.r(6, 25, 13, 11, C.shirt);      // flared skirt, wider than waist (x6-18, rows 25-35)
+      G.r(6, 25, 1, 11, C.shirtDark);   // side shading
+      G.r(18, 25, 1, 11, C.shirtDark);
+      G.r(6, 35, 13, 1, C.shirtDark);   // hem
     } else {
       // torso
-      G.r(9, 14, 7, 15, C.shirt);
-      G.r(9, 14, 7, 1, C.shirtDark);
+      G.r(7, 14, 11, 13, C.shirt);
+      G.r(7, 14, 11, 1, C.shirtDark);
       if (C.inner) {
-        G.r(11, 14, 3, 15, C.inner);
-        G.r(9, 27, 3, 2, C.shirtDark);
-        G.r(13, 27, 3, 2, C.shirtDark);
+        G.r(11, 14, 3, 13, C.inner);
+        G.r(7, 25, 4, 2, C.shirtDark);
+        G.r(14, 25, 4, 2, C.shirtDark);
       } else {
-        G.r(9, 27, 7, 2, C.shirtDark);
+        G.r(7, 25, 11, 2, C.shirtDark);
       }
 
       // hips + legs (walk1: split / walk2: together)
-      G.r(9, 29, 7, 3, C.pants);
-      G.r(lx[0], 32, 3, 19, C.pants);
-      G.r(lx[1], 32, 3, 19, C.pants);
-      G.r(lx[0] + 2, 32, 1, 19, C.pantsDark);
-      G.r(lx[1], 32, 1, 19, C.pantsDark);
+      G.r(7, 27, 11, 5, C.pants);
+      G.r(lx[0], 31, 4, 9, C.pants);
+      G.r(lx[1], 31, 4, 9, C.pants);
+      G.r(lx[0] + 3, 31, 1, 9, C.pantsDark);
+      G.r(lx[1], 31, 1, 9, C.pantsDark);
 
-      // white Adidas side stripe down the outer edge of each leg (full leg length)
+      // white Adidas side stripe down the outer edge of each leg
       if (C.sideStripe) {
-        G.r(lx[0], 32, 1, 19, C.sideStripe);
-        G.r(lx[1] + 2, 32, 1, 19, C.sideStripe);
+        G.r(lx[0], 31, 1, 9, C.sideStripe);
+        G.r(lx[1] + 3, 31, 1, 9, C.sideStripe);
       }
     }
 
     // shoes
-    var sx = swap ? [8, 12] : [6, 14];
-    G.r(sx[0], 51, 4, 3, C.shoes);
-    G.r(sx[0], 53, 4, 1, C.shoesDark);
-    G.r(sx[1], 51, 4, 3, C.shoes);
-    G.r(sx[1], 53, 4, 1, C.shoesDark);
+    var sx = swap ? [7, 12] : [5, 15];
+    G.r(sx[0], 40, 5, 3, C.shoes);
+    G.r(sx[0], 42, 5, 1, C.shoesDark);
+    G.r(sx[1], 40, 5, 3, C.shoes);
+    G.r(sx[1], 42, 5, 1, C.shoesDark);
 
     // arms (opposite swing per frame)
     var s = C.shortSleeve ? 2 : 0;
     if (!swap) {
-      G.r(7, 15, 2, 8 - s, C.shirt);            // left sleeve (forward/down)
-      G.r(7, 23 - s, 2, 3 + s, SKIN);           // left forearm + hand
-      G.r(16, 14, 2, 7 - s, C.shirt);           // right sleeve (back/up)
-      G.r(16, 21 - s, 2, 3, SKIN);              // right hand
+      G.r(5, 15, 2, 6 - s, C.shirt);            // left sleeve (forward/down)
+      G.r(5, 21 - s, 2, 3 + s, SKIN);           // left forearm + hand
+      G.r(18, 14, 2, 5 - s, C.shirt);           // right sleeve (back/up)
+      G.r(18, 19 - s, 2, 3, SKIN);              // right hand
     } else {
-      G.r(7, 14, 2, 7 - s, C.shirt);
-      G.r(7, 21 - s, 2, 3, SKIN);
-      G.r(16, 15, 2, 8 - s, C.shirt);
-      G.r(16, 23 - s, 2, 3 + s, SKIN);
+      G.r(5, 14, 2, 5 - s, C.shirt);
+      G.r(5, 19 - s, 2, 3, SKIN);
+      G.r(18, 15, 2, 6 - s, C.shirt);
+      G.r(18, 21 - s, 2, 3 + s, SKIN);
     }
 
     // face
-    G.r(9, 4, 8, 8, SKIN);
-    G.r(10, 11, 6, 1, SKIND);
+    G.r(8, 4, 9, 9, SKIN);
+    G.r(9, 12, 7, 1, SKIND);
     if (C.longHair) {
-      G.r(9, 4, 8, 2, C.hair);   // bangs
-      G.r(8, 5, 1, 12, C.hair);  // side strands
-      G.r(17, 5, 1, 12, C.hair);
+      G.r(8, 4, 9, 2, C.hair);   // bangs
+      G.r(7, 5, 1, 11, C.hair);  // side strands
+      G.r(17, 5, 1, 11, C.hair);
     } else {
-      G.r(9, 4, 8, 1, C.hair);   // short fringe
-      G.p(8, 8, SKIN);           // ears
+      G.r(8, 4, 9, 1, C.hair);   // short fringe
+      G.p(7, 8, SKIN);           // ears
       G.p(17, 8, SKIN);
     }
 
     if (C.glasses) {
       // thin green glasses: two square lens frames + bridge + temples
-      G.r(10, 6, 3, 1, C.glasses);
-      G.r(10, 8, 3, 1, C.glasses);
-      G.p(10, 7, C.glasses);
-      G.p(12, 7, C.glasses);
+      G.r(9, 6, 3, 1, C.glasses);
+      G.r(9, 8, 3, 1, C.glasses);
+      G.p(9, 7, C.glasses);
+      G.p(11, 7, C.glasses);
       G.r(13, 6, 3, 1, C.glasses);
       G.r(13, 8, 3, 1, C.glasses);
       G.p(13, 7, C.glasses);
       G.p(15, 7, C.glasses);
-      G.p(9, 7, C.glasses);
+      G.p(12, 7, C.glasses);
+      G.p(8, 7, C.glasses);
       G.p(16, 7, C.glasses);
-      G.p(11, 7, EYE);
+      G.p(10, 7, EYE);
       G.p(14, 7, EYE);
     } else {
-      G.p(11, 7, EYE);
+      G.p(10, 7, EYE);
       G.p(14, 7, EYE);
-      G.p(11, 6, C.hairDark); // eyebrows
+      G.p(10, 6, C.hairDark); // eyebrows
       G.p(14, 6, C.hairDark);
     }
 
     // friendly smile + blush
-    G.p(11, 9, SMILE);
-    G.p(12, 10, SMILE);
+    G.p(11, 10, SMILE);
+    G.p(12, 11, SMILE);
     G.p(13, 10, SMILE);
-    G.p(14, 9, SMILE);
-    G.p(10, 9, BLUSH2);
-    G.p(15, 9, BLUSH2);
+    G.p(9, 10, BLUSH2);
+    G.p(15, 10, BLUSH2);
   }
 
   function drawHumanClean(G, C) {
     // crouched low, one arm reaching to the ground with a small bag
     if (C.longHair) {
-      G.r(8, 21, 10, 17, C.hair);
-      G.r(8, 22, 2, 14, C.hairDark);
-      G.r(14, 23, 2, 9, C.hairLight);
+      G.r(6, 7, 13, 17, C.hair);
+      G.r(6, 8, 2, 14, C.hairDark);
+      G.r(15, 9, 2, 9, C.hairLight);
     } else {
-      G.r(8, 21, 10, 3, C.hair);
-      G.r(8, 23, 10, 1, C.hairDark);
-      G.r(8, 24, 1, 2, C.hair);
-      G.r(17, 24, 1, 2, C.hair);
+      G.r(7, 7, 11, 3, C.hair);
+      G.r(7, 9, 11, 1, C.hairDark);
+      G.r(7, 10, 1, 2, C.hair);
+      G.r(17, 10, 1, 2, C.hair);
     }
 
     // neck (leaning, lower than standing)
-    G.r(11, 32, 3, 2, SKIN);
+    G.r(11, 19, 3, 2, SKIN);
 
     if (C.longSweater) {
       // red pants: folded legs first, sweater covers the upper half
-      G.r(9, 43, 7, 7, C.pants);
-      G.r(8, 44, 2, 4, C.pants);  // knee bump
-      G.r(9, 49, 7, 1, C.pantsDark);
+      G.r(7, 32, 11, 7, C.pants);
+      G.r(6, 33, 2, 4, C.pants);  // knee bump
+      G.r(7, 38, 11, 1, C.pantsDark);
 
       // long green sweater: torso + flared skirt over the folded legs to the knees
-      G.r(9, 34, 7, 5, C.shirt);        // upper torso (rows 34-38)
-      G.r(9, 34, 7, 1, C.shirtDark);    // collar
-      G.r(8, 38, 10, 9, C.shirt);       // flared skirt, wider than waist (x8-17, rows 38-46)
-      G.r(8, 38, 1, 9, C.shirtDark);    // side shading
-      G.r(17, 38, 1, 9, C.shirtDark);
-      G.r(8, 46, 10, 1, C.shirtDark);   // hem
+      G.r(7, 21, 11, 5, C.shirt);       // upper torso (rows 21-25)
+      G.r(7, 21, 11, 1, C.shirtDark);   // collar
+      G.r(6, 25, 13, 11, C.shirt);      // flared skirt, wider than waist (x6-18, rows 25-35)
+      G.r(6, 25, 1, 11, C.shirtDark);   // side shading
+      G.r(18, 25, 1, 11, C.shirtDark);
+      G.r(6, 35, 13, 1, C.shirtDark);   // hem
     } else {
       // torso
-      G.r(9, 34, 7, 9, C.shirt);
-      G.r(9, 34, 7, 1, C.shirtDark);
+      G.r(7, 21, 11, 11, C.shirt);
+      G.r(7, 21, 11, 1, C.shirtDark);
       if (C.inner) {
-        G.r(11, 34, 3, 9, C.inner);
-        G.r(9, 41, 3, 2, C.shirtDark);
-        G.r(13, 41, 3, 2, C.shirtDark);
+        G.r(11, 21, 3, 11, C.inner);
+        G.r(7, 30, 4, 2, C.shirtDark);
+        G.r(14, 30, 4, 2, C.shirtDark);
       } else {
-        G.r(9, 41, 7, 2, C.shirtDark);
+        G.r(7, 30, 11, 2, C.shirtDark);
       }
 
       // folded legs
-      G.r(9, 43, 7, 7, C.pants);
-      G.r(8, 44, 2, 4, C.pants);  // knee bump
-      G.r(9, 49, 7, 1, C.pantsDark);
+      G.r(7, 32, 11, 7, C.pants);
+      G.r(6, 33, 2, 4, C.pants);  // knee bump
+      G.r(7, 38, 11, 1, C.pantsDark);
 
       // white Adidas side stripe down the folded legs
       if (C.sideStripe) {
-        G.r(9, 43, 1, 7, C.sideStripe);
-        G.r(15, 43, 1, 7, C.sideStripe);
+        G.r(7, 32, 1, 7, C.sideStripe);
+        G.r(17, 32, 1, 7, C.sideStripe);
       }
     }
 
     // shoes flat on the ground
-    G.r(7, 50, 5, 4, C.shoes);
-    G.r(7, 53, 5, 1, C.shoesDark);
-    G.r(13, 50, 5, 4, C.shoes);
-    G.r(13, 53, 5, 1, C.shoesDark);
+    G.r(5, 39, 6, 4, C.shoes);
+    G.r(5, 42, 6, 1, C.shoesDark);
+    G.r(12, 39, 6, 4, C.shoes);
+    G.r(12, 42, 6, 1, C.shoesDark);
 
     // reaching arm (right, to the ground) + small bag
     if (C.shortSleeve) {
-      G.r(16, 35, 2, 4, C.shirt);
-      G.r(16, 39, 2, 3, SKIN);
+      G.r(17, 22, 2, 3, C.shirt);
+      G.r(17, 25, 2, 3, SKIN);
     } else {
-      G.r(16, 35, 2, 7, C.shirt);
+      G.r(17, 22, 2, 5, C.shirt);
     }
-    G.r(17, 42, 2, 5, SKIN);   // forearm
-    G.r(18, 47, 2, 3, SKIN);   // hand
-    G.r(18, 50, 5, 4, BAG);    // little bag on the ground
-    G.p(20, 49, BAGD);         // tied top
-    G.r(18, 53, 5, 1, BAGD);
+    G.r(18, 27, 2, 4, SKIN);   // forearm
+    G.r(19, 31, 2, 3, SKIN);   // hand
+    G.r(19, 35, 5, 4, BAG);    // little bag on the ground
+    G.p(21, 34, BAGD);         // tied top
+    G.r(19, 38, 5, 1, BAGD);
 
     // resting arm (left, toward the knee)
     if (C.shortSleeve) {
-      G.r(7, 35, 2, 4, C.shirt);
-      G.r(7, 39, 2, 8, SKIN);
+      G.r(5, 22, 2, 3, C.shirt);
+      G.r(5, 25, 2, 7, SKIN);
     } else {
-      G.r(7, 35, 2, 6, C.shirt);
-      G.r(7, 41, 2, 6, SKIN);
+      G.r(5, 22, 2, 5, C.shirt);
+      G.r(5, 27, 2, 5, SKIN);
     }
 
     // face
-    G.r(9, 24, 8, 8, SKIN);
-    G.r(10, 31, 6, 1, SKIND);
+    G.r(8, 10, 9, 9, SKIN);
+    G.r(9, 18, 7, 1, SKIND);
     if (C.longHair) {
-      G.r(9, 24, 8, 2, C.hair);
-      G.r(8, 25, 1, 9, C.hair);
-      G.r(17, 25, 1, 9, C.hair);
+      G.r(8, 10, 9, 2, C.hair);
+      G.r(7, 11, 1, 10, C.hair);
+      G.r(17, 11, 1, 10, C.hair);
     } else {
-      G.r(9, 24, 8, 1, C.hair);
-      G.p(8, 28, SKIN);
-      G.p(17, 28, SKIN);
+      G.r(8, 10, 9, 1, C.hair);
+      G.p(7, 14, SKIN);
+      G.p(17, 14, SKIN);
     }
 
     if (C.glasses) {
-      G.r(10, 26, 3, 1, C.glasses);
-      G.r(10, 28, 3, 1, C.glasses);
-      G.p(10, 27, C.glasses);
-      G.p(12, 27, C.glasses);
-      G.r(13, 26, 3, 1, C.glasses);
-      G.r(13, 28, 3, 1, C.glasses);
-      G.p(13, 27, C.glasses);
-      G.p(15, 27, C.glasses);
-      G.p(9, 27, C.glasses);
-      G.p(16, 27, C.glasses);
-      G.p(11, 27, EYE);
-      G.p(14, 27, EYE);
+      G.r(9, 12, 3, 1, C.glasses);
+      G.r(9, 14, 3, 1, C.glasses);
+      G.p(9, 13, C.glasses);
+      G.p(11, 13, C.glasses);
+      G.r(13, 12, 3, 1, C.glasses);
+      G.r(13, 14, 3, 1, C.glasses);
+      G.p(13, 13, C.glasses);
+      G.p(15, 13, C.glasses);
+      G.p(12, 13, C.glasses);
+      G.p(8, 13, C.glasses);
+      G.p(16, 13, C.glasses);
+      G.p(10, 13, EYE);
+      G.p(14, 13, EYE);
     } else {
-      G.p(11, 27, EYE);
-      G.p(14, 27, EYE);
-      G.p(11, 26, C.hairDark);
-      G.p(14, 26, C.hairDark);
+      G.p(10, 13, EYE);
+      G.p(14, 13, EYE);
+      G.p(10, 12, C.hairDark);
+      G.p(14, 12, C.hairDark);
     }
 
     // friendly smile + blush
-    G.p(11, 29, SMILE);
-    G.p(12, 30, SMILE);
-    G.p(13, 30, SMILE);
-    G.p(14, 29, SMILE);
-    G.p(10, 29, BLUSH2);
-    G.p(15, 29, BLUSH2);
+    G.p(11, 16, SMILE);
+    G.p(12, 17, SMILE);
+    G.p(13, 16, SMILE);
+    G.p(9, 16, BLUSH2);
+    G.p(15, 16, BLUSH2);
   }
 
   // ------------------------------------------------------------------ decorations
@@ -1115,14 +1115,14 @@
     add(scene, 'rickyto-sit-2', T(33, 24, function (G) { drawSitPose(G, 2); }));
 
     // Iri (mom): long brown hair, thin green glasses, long green sweater to the knees, red pants
-    add(scene, 'iri-walk-1', T(25, 54, function (G) { drawHumanWalk(G, IRI, false); }));
-    add(scene, 'iri-walk-2', T(25, 54, function (G) { drawHumanWalk(G, IRI, true); }));
-    add(scene, 'iri-clean', T(25, 54, function (G) { drawHumanClean(G, IRI); }));
+    add(scene, 'iri-walk-1', T(25, 43, function (G) { drawHumanWalk(G, IRI, false); }));
+    add(scene, 'iri-walk-2', T(25, 43, function (G) { drawHumanWalk(G, IRI, true); }));
+    add(scene, 'iri-clean', T(25, 43, function (G) { drawHumanClean(G, IRI); }));
 
     // Santi (dad): short dark-blonde hair, no beard, black t-shirt, black Adidas track pants, white sneakers
-    add(scene, 'santi-walk-1', T(25, 54, function (G) { drawHumanWalk(G, SANTI, false); }));
-    add(scene, 'santi-walk-2', T(25, 54, function (G) { drawHumanWalk(G, SANTI, true); }));
-    add(scene, 'santi-clean', T(25, 54, function (G) { drawHumanClean(G, SANTI); }));
+    add(scene, 'santi-walk-1', T(25, 43, function (G) { drawHumanWalk(G, SANTI, false); }));
+    add(scene, 'santi-walk-2', T(25, 43, function (G) { drawHumanWalk(G, SANTI, true); }));
+    add(scene, 'santi-clean', T(25, 43, function (G) { drawHumanClean(G, SANTI); }));
 
     // items
     add(scene, 'chicken', T(16, 16, drawChicken));
