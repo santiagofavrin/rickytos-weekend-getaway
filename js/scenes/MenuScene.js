@@ -101,7 +101,6 @@
       container.on('pointerup', function () {
         drawPanel(bgColor);
         container.setScale(1);
-        window.GameAudio.play('tap');
         window.toggleFullscreen(self);
       });
 

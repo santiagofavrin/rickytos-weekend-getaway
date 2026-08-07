@@ -293,7 +293,6 @@ window.GameScene = class GameScene extends Phaser.Scene {
       if (chicken) {
         this.onChickenTap(chicken, pointer);
       } else if (!this.inputLocked && !this.eating) {
-        window.GameAudio.play('tap');
         this.walkToPoint(pointer.worldX, pointer.worldY);
       }
     });
@@ -396,7 +395,6 @@ window.GameScene = class GameScene extends Phaser.Scene {
         // there the moment he swallows. Other chickens stay silent.
         if (!this.celebrating && chicken === this.getSmallestChicken()) {
           this.pendingChicken = chicken;
-          window.GameAudio.play('tap');
           if (!chicken.pulsing) {
             chicken.pulsing = true;
             this.tweens.add({
@@ -516,7 +514,6 @@ window.GameScene = class GameScene extends Phaser.Scene {
   // ------------------------------------------------------------- walk & eat
 
   startWalkToChicken(chicken) {
-    window.GameAudio.play('tap');
     this.lastProgressTime = this.time.now;
 
     // Stop ~30px short of the chicken so Rickyto doesn't stand on it.

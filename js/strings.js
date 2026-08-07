@@ -44,6 +44,7 @@
       '\u00bfD\u00f3nde est\u00e1 la ardilla?',
       '\u00bfD\u00f3nde est\u00e1 el pollito m\u00e1s chico?',
       '\u00a1Busc\u00e1, rekeeeeeto, busc\u00e1!',
+      '\u00a1A ver esos kesitos!',
     ],
 
     busy: '\u00a1Esper\u00e1! Rickyto est\u00e1 ocupado',

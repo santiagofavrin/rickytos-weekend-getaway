@@ -101,7 +101,6 @@
     container.on('pointerup', function () {
       draw(bgColor);
       container.setScale(1);
-      if (window.GameAudio) window.GameAudio.play('tap');
       if (onTap) onTap();
     });
     return container;
