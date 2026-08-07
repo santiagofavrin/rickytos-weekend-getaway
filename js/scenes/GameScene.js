@@ -436,7 +436,6 @@ window.GameScene = class GameScene extends Phaser.Scene {
   }
 
   wrongFeedback(chicken) {
-    window.GameAudio.play('wrong');
     const sprite = chicken.sprite;
 
     sprite.setTint(0xff9090);
