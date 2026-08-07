@@ -1,4 +1,7 @@
 // Game bootstrap. Portrait-first: 720x1560 matches iPhone 15/16/17 aspect (~0.461).
+// GAME_WIDTH/HEIGHT are the guaranteed MINIMUM visible area: EXPAND scale mode
+// grows the canvas past them to fill the window, so scenes must anchor UI to
+// scene.scale.width/height (the live size), never to these constants alone.
 (function () {
   'use strict';
 
@@ -14,7 +17,7 @@
     pixelArt: true,
     roundPixels: true,
     scale: {
-      mode: Phaser.Scale.FIT,
+      mode: Phaser.Scale.EXPAND,
       autoCenter: Phaser.Scale.CENTER_BOTH,
     },
     input: {

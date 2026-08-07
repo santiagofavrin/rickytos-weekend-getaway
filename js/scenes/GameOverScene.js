@@ -4,6 +4,13 @@
 
   var FONT = 'Trebuchet MS, sans-serif';
 
+  // The layout below was authored against the fixed 720x1560 design box
+  // (window.GAME_HEIGHT). Under Scale.EXPAND the live canvas can be taller, so
+  // authored y coordinates are converted to fractions of the live height: the
+  // composition spreads against H exactly as it did against 1560. Everything
+  // stays centred on W/2 and element sizes stay fixed in pixels.
+  function designY(y, H) { return y * H / window.GAME_HEIGHT; }
+
   class GameOverScene extends Phaser.Scene {
     constructor() {
       super('GameOverScene');
@@ -16,23 +23,61 @@
       this.isNewBest = !!data.isNewBest;
       this.rank = typeof data.rank === 'number' ? data.rank : null;
       this.bestMs = typeof data.bestMs === 'number' ? data.bestMs : null;
+      // Original payload, kept so a resize-driven restart can re-enter the
+      // scene (this.scene.restart(this.runData)) without losing the run.
+      this.runData = data;
     }
 
     create() {
-      var W = window.GAME_WIDTH;
-      var H = window.GAME_HEIGHT;
+      // Live canvas size (Scale.EXPAND): at least GAME_WIDTH x GAME_HEIGHT.
+      var W = this.scale.width;
+      var H = this.scale.height;
 
       this.buildGround(W, H);
-      this.buildPanel(W);
-      this.buildSong(W);
-      this.buildHeader(W);
-      this.buildRickyto(W);
-      this.buildTime(W);
-      this.buildBestList(W);
-      this.buildButtons(W);
+      this.buildPanel(W, H);
+      this.buildSong(W, H);
+      this.buildHeader(W, H);
+      this.buildRickyto(W, H);
+      this.buildTime(W, H);
+      this.buildBestList(W, H);
+      this.buildButtons(W, H);
+      this.handleResize();
 
-      if (this.isNewBest) window.GameAudio.play('record');
-      else window.GameAudio.play('win');
+      // The fanfare plays once per run, not on every resize-driven restart:
+      // restarts re-use the same payload object, which the flag travels with
+      // (GameScene passes a fresh object for each new run).
+      if (!this.runData.soundPlayed) {
+        this.runData.soundPlayed = true;
+        if (this.isNewBest) window.GameAudio.play('record');
+        else window.GameAudio.play('win');
+      }
+    }
+
+    // Re-layout on live resizes (window drag, rotation, fullscreen toggle).
+    // Restarts with the original init payload so the run data survives; the
+    // listener is removed on shutdown so restarts never stack.
+    handleResize() {
+      var self = this;
+      this.resizeTimer = null;
+
+      function onResize() {
+        if (self.resizeTimer) self.resizeTimer.remove();
+        // Debounce: continuous window drags fire resize rapidly; restart once
+        // the size has settled for 150ms.
+        self.resizeTimer = self.time.delayedCall(150, function () {
+          self.resizeTimer = null;
+          self.scene.restart(self.runData);
+        });
+      }
+
+      this.scale.on('resize', onResize);
+      this.events.once('shutdown', function () {
+        self.scale.off('resize', onResize);
+        if (self.resizeTimer) {
+          self.resizeTimer.remove();
+          self.resizeTimer = null;
+        }
+      });
     }
 
     buildGround(W, H) {
@@ -51,11 +96,11 @@
       }
     }
 
-    buildPanel(W) {
+    buildPanel(W, H) {
       var panelW = 640;
       var panelX = (W - panelW) / 2;
-      var panelTop = 360;
-      var panelBottom = 1180;
+      var panelTop = designY(360, H);
+      var panelBottom = designY(1180, H);
       var panelH = panelBottom - panelTop;
 
       var g = this.add.graphics().setDepth(20);
@@ -67,8 +112,8 @@
       g.strokeRoundedRect(panelX, panelTop, panelW, panelH, 32);
     }
 
-    buildSong(W) {
-      var song = this.add.text(360, 185, window.STRINGS.song, {
+    buildSong(W, H) {
+      var song = this.add.text(W / 2, designY(185, H), window.STRINGS.song, {
         fontFamily: FONT,
         fontSize: '30px',
         fontStyle: 'italic',
@@ -87,9 +132,9 @@
       });
     }
 
-    buildHeader(W) {
+    buildHeader(W, H) {
       var cx = W / 2;
-      this.add.text(cx, 300, window.STRINGS.win, {
+      this.add.text(cx, designY(300, H), window.STRINGS.win, {
         fontFamily: FONT,
         fontSize: '54px',
         fontStyle: 'bold',
@@ -100,10 +145,10 @@
       }).setOrigin(0.5).setDepth(40);
 
       var decor = [
-        { key: 'sparkle', x: cx - 220, y: 300 },
-        { key: 'heart', x: cx + 220, y: 300 },
-        { key: 'sparkle', x: cx - 150, y: 250 },
-        { key: 'heart', x: cx + 150, y: 250 },
+        { key: 'sparkle', x: cx - 220, y: designY(300, H) },
+        { key: 'heart', x: cx + 220, y: designY(300, H) },
+        { key: 'sparkle', x: cx - 150, y: designY(250, H) },
+        { key: 'heart', x: cx + 150, y: designY(250, H) },
       ];
       for (var i = 0; i < decor.length; i++) {
         var img = this.add.image(decor[i].x, decor[i].y, decor[i].key)
@@ -121,9 +166,9 @@
       }
     }
 
-    buildRickyto(W) {
+    buildRickyto(W, H) {
       var cx = W / 2;
-      var groundY = 560;
+      var groundY = designY(560, H);
 
       this.add.image(cx, groundY, 'shadow').setOrigin(0.5, 0.5).setScale(1.8).setDepth(24);
 
@@ -141,9 +186,9 @@
       });
     }
 
-    buildTime(W) {
+    buildTime(W, H) {
       var cx = W / 2;
-      this.add.text(cx, 640, window.STRINGS.yourTime, {
+      this.add.text(cx, designY(640, H), window.STRINGS.yourTime, {
         fontFamily: FONT,
         fontSize: '32px',
         fontStyle: 'bold',
@@ -151,7 +196,7 @@
         align: 'center',
       }).setOrigin(0.5).setDepth(40);
 
-      this.add.text(cx, 715, window.Records.formatTime(this.timeMs), {
+      this.add.text(cx, designY(715, H), window.Records.formatTime(this.timeMs), {
         fontFamily: FONT,
         fontSize: '96px',
         fontStyle: 'bold',
@@ -162,7 +207,7 @@
       }).setOrigin(0.5).setDepth(40);
 
       if (this.isNewBest) {
-        var rec = this.add.text(cx, 810, window.STRINGS.newRecord, {
+        var rec = this.add.text(cx, designY(810, H), window.STRINGS.newRecord, {
           fontFamily: FONT,
           fontSize: '44px',
           fontStyle: 'bold',
@@ -183,9 +228,9 @@
       }
     }
 
-    buildBestList(W) {
+    buildBestList(W, H) {
       var cx = W / 2;
-      this.add.text(cx, 890, window.STRINGS.bestTimes, {
+      this.add.text(cx, designY(890, H), window.STRINGS.bestTimes, {
         fontFamily: FONT,
         fontSize: '34px',
         fontStyle: 'bold',
@@ -195,7 +240,7 @@
 
       var rows = window.Records.getTopTimes();
       if (!rows.length) {
-        this.add.text(cx, 950, window.STRINGS.noRecords, {
+        this.add.text(cx, designY(950, H), window.STRINGS.noRecords, {
           fontFamily: FONT,
           fontSize: '30px',
           color: '#ffe9c9',
@@ -209,7 +254,7 @@
         var timeStr = window.Records.formatTime(rows[i].ms);
         var label = pos + '. ' + this.pad(timeStr, 8) + '   ' + rows[i].date;
         var isHighlight = pos === this.rank;
-        this.add.text(cx, 950 + i * 52, label, {
+        this.add.text(cx, designY(950, H) + i * 52, label, {
           fontFamily: 'Consolas, monospace',
           fontSize: '30px',
           fontStyle: isHighlight ? 'bold' : 'normal',
@@ -225,15 +270,15 @@
       return str;
     }
 
-    buildButtons(W) {
+    buildButtons(W, H) {
       var self = this;
-      window.makeButton(this, W / 2, 1290, window.STRINGS.retry, {
+      window.makeButton(this, W / 2, designY(1290, H), window.STRINGS.retry, {
         width: 420, height: 110,
       }, function () {
         self.scene.start('GameScene');
       }).setDepth(50);
 
-      window.makeButton(this, W / 2, 1430, window.STRINGS.menu, {
+      window.makeButton(this, W / 2, designY(1430, H), window.STRINGS.menu, {
         width: 320, height: 90, fontSize: '36px',
         bgColor: 0x4a7abf, bgColorDown: 0x36598c,
       }, function () {

@@ -75,6 +75,16 @@ window.GameScene = class GameScene extends Phaser.Scene {
     this.spawnRickyto();
     this.spawnChickens();
     this.buildChickenIndicator();
+    this.layoutUI();
+
+    // EXPAND: the view size follows the window, so screen-fixed UI is
+    // re-anchored on every resize. The listener is removed on shutdown
+    // because the scene restarts on replay (no duplicate/zombie handlers).
+    this.onScaleResize = () => this.layoutUI();
+    this.scale.on('resize', this.onScaleResize);
+    this.events.once('shutdown', () => {
+      this.scale.off('resize', this.onScaleResize);
+    });
 
     // The world is bigger than the screen: the camera trails Rickyto.
     this.cameras.main.startFollow(this.ricky, true, 0.12, 0.12);
@@ -182,6 +192,7 @@ window.GameScene = class GameScene extends Phaser.Scene {
     panel.fillRoundedRect(20, 140, 680, 110, 26);
     panel.lineStyle(3, 0xffffff, 0.16);
     panel.strokeRoundedRect(20, 140, 680, 110, 26);
+    this.hudPanel = panel;
 
     const labelStyle = {
       fontFamily: 'Trebuchet MS, sans-serif',
@@ -191,9 +202,9 @@ window.GameScene = class GameScene extends Phaser.Scene {
     };
 
     // Left: chickens remaining.
-    this.add.text(140, 160, S.hudChicken, labelStyle)
+    this.hudChickenLabel = this.add.text(140, 160, S.hudChicken, labelStyle)
       .setOrigin(0.5, 0).setDepth(8000).setScrollFactor(0);
-    this.add.image(82, 214, 'chicken').setScale(0.7).setDepth(8000).setScrollFactor(0);
+    this.hudChickenIcon = this.add.image(82, 214, 'chicken').setScale(0.7).setDepth(8000).setScrollFactor(0);
     this.chickenText = this.add.text(114, 214, CHICKEN_COUNT + '/' + CHICKEN_COUNT, {
       fontFamily: 'Trebuchet MS, sans-serif',
       fontSize: '40px',
@@ -202,7 +213,7 @@ window.GameScene = class GameScene extends Phaser.Scene {
     }).setOrigin(0, 0.5).setDepth(8000).setScrollFactor(0);
 
     // Center: running timer.
-    this.add.text(360, 156, S.hudTime, labelStyle)
+    this.hudTimeLabel = this.add.text(360, 156, S.hudTime, labelStyle)
       .setOrigin(0.5, 0).setDepth(8000).setScrollFactor(0);
     this.timerText = this.add.text(360, 184, window.Records.formatTime(0), {
       fontFamily: 'Trebuchet MS, sans-serif',
@@ -212,15 +223,31 @@ window.GameScene = class GameScene extends Phaser.Scene {
     }).setOrigin(0.5, 0).setDepth(8000).setScrollFactor(0);
 
     // Right: best record so far.
-    this.add.text(588, 160, S.hudBest, labelStyle)
+    this.hudBestLabel = this.add.text(588, 160, S.hudBest, labelStyle)
       .setOrigin(0.5, 0).setDepth(8000).setScrollFactor(0);
     const best = window.Records.getBestMs();
-    this.add.text(588, 214, best === null ? '\u2014' : window.Records.formatTime(best), {
+    this.hudBestText = this.add.text(588, 214, best === null ? '\u2014' : window.Records.formatTime(best), {
       fontFamily: 'Trebuchet MS, sans-serif',
       fontSize: '36px',
       fontStyle: 'bold',
       color: '#ffe28a',
     }).setOrigin(0.5).setDepth(8000).setScrollFactor(0);
+  }
+
+  // Screen-fixed UI was designed for a 720-wide view centered on x=360.
+  // Under EXPAND the whole HUD group recenters on the live width as a unit
+  // (the top edge stays at its original y). Called once from create() and
+  // again on every scale resize.
+  layoutUI() {
+    const dx = this.scale.width / 2 - 360;
+    this.hudPanel.x = dx; // panel geometry is drawn at design coords
+    this.hudChickenLabel.x = 140 + dx;
+    this.hudChickenIcon.x = 82 + dx;
+    this.chickenText.x = 114 + dx;
+    this.hudTimeLabel.x = 360 + dx;
+    this.timerText.x = 360 + dx;
+    this.hudBestLabel.x = 588 + dx;
+    this.hudBestText.x = 588 + dx;
   }
 
   spawnRickyto() {
@@ -681,8 +708,8 @@ window.GameScene = class GameScene extends Phaser.Scene {
     const name = Math.random() < 0.5 ? 'iri' : 'santi';
     // Spawn just outside the CURRENT camera view, on the side nearest the mess.
     const cam = this.cameras.main;
-    const fromLeft = mess.x < cam.scrollX + 360;
-    const spawnX = fromLeft ? cam.scrollX - 80 : cam.scrollX + 800;
+    const fromLeft = mess.x < cam.scrollX + cam.width / 2;
+    const spawnX = fromLeft ? cam.scrollX - 80 : cam.scrollX + cam.width + 80;
     const targetX = mess.x + (fromLeft ? -74 : 74);
     const py = Phaser.Math.Clamp(mess.y, 430, WORLD_H - 120);
 
@@ -758,7 +785,7 @@ window.GameScene = class GameScene extends Phaser.Scene {
     const h = text.height + 36;
     // World-space bubble, but kept inside the CURRENT camera view.
     const cam = this.cameras.main;
-    const bubbleX = Phaser.Math.Clamp(parent.x, cam.scrollX + w / 2 + 16, cam.scrollX + 720 - w / 2 - 16);
+    const bubbleX = Phaser.Math.Clamp(parent.x, cam.scrollX + w / 2 + 16, cam.scrollX + cam.width - w / 2 - 16);
     const bubbleY = parent.y - parent.displayHeight - 26 - h / 2;
     const tailX = Phaser.Math.Clamp(parent.x - bubbleX, -w / 2 + 24, w / 2 - 24);
 
@@ -807,7 +834,8 @@ window.GameScene = class GameScene extends Phaser.Scene {
       },
     });
     // Exit just outside whatever the camera sees right now.
-    const exitX = fromLeft ? this.cameras.main.scrollX - 110 : this.cameras.main.scrollX + 830;
+    const cam = this.cameras.main;
+    const exitX = fromLeft ? cam.scrollX - 110 : cam.scrollX + cam.width + 110;
     const duration = Math.abs(exitX - parent.x) / PARENT_SPEED * 1000;
     this.tweens.add({
       targets: parent,
@@ -848,7 +876,7 @@ window.GameScene = class GameScene extends Phaser.Scene {
     g.fillStyle(kind === 'wrong' ? 0x7a2b1d : 0x1c2b1a, 0.92);
     g.fillRoundedRect(-w / 2, -h / 2, w, h, 22);
 
-    const toast = this.add.container(360, 430, [g, text])
+    const toast = this.add.container(this.scale.width / 2, 430, [g, text])
       .setDepth(8400)
       .setScrollFactor(0);
     toast.setScale(0.7);
@@ -895,7 +923,7 @@ window.GameScene = class GameScene extends Phaser.Scene {
     g.lineStyle(4, 0xffffff, 0.35);
     g.strokeRoundedRect(-w / 2, -h / 2, w, h, 22);
 
-    this.banner = this.add.container(360, 330, [g, text]).setDepth(8500).setScrollFactor(0);
+    this.banner = this.add.container(this.scale.width / 2, 330, [g, text]).setDepth(8500).setScrollFactor(0);
     this.banner.setScale(0.7);
     this.banner.setAlpha(0);
     this.tweens.add({
@@ -929,7 +957,7 @@ window.GameScene = class GameScene extends Phaser.Scene {
     let i = 0;
     const step = () => {
       const isGo = i === seq.length - 1;
-      const t = this.add.text(360, 780, seq[i], {
+      const t = this.add.text(this.scale.width / 2, this.scale.height / 2, seq[i], {
         fontFamily: 'Trebuchet MS, sans-serif',
         fontSize: isGo ? '120px' : '150px',
         fontStyle: 'bold',
@@ -983,7 +1011,7 @@ window.GameScene = class GameScene extends Phaser.Scene {
     if (this.eventTimer) { this.eventTimer.remove(false); this.eventTimer = null; }
     window.GameAudio.play('win');
 
-    const winText = this.add.text(360, 780, window.STRINGS.win, {
+    const winText = this.add.text(this.scale.width / 2, this.scale.height / 2, window.STRINGS.win, {
       fontFamily: 'Trebuchet MS, sans-serif',
       fontSize: '56px',
       fontStyle: 'bold',
@@ -1031,14 +1059,16 @@ window.GameScene = class GameScene extends Phaser.Scene {
       return;
     }
     const cam = this.cameras.main;
+    const viewW = cam.width;   // live view size (EXPAND): not always 720x1560
+    const viewH = cam.height;
     const sx = smallest.sprite.x - cam.scrollX;
     const sy = smallest.sprite.y - cam.scrollY;
-    if (sx >= 40 && sx <= 680 && sy >= 180 && sy <= 1520) {
+    if (sx >= 40 && sx <= viewW - 40 && sy >= 180 && sy <= viewH - 40) {
       ind.setVisible(false); // already visible on screen
       return;
     }
-    const ix = Phaser.Math.Clamp(sx, 64, 656);
-    const iy = Phaser.Math.Clamp(sy, 330, 1470);
+    const ix = Phaser.Math.Clamp(sx, 64, viewW - 64);
+    const iy = Phaser.Math.Clamp(sy, 330, viewH - 90);
     ind.setVisible(true);
     ind.setPosition(ix, iy);
     const angle = Phaser.Math.Angle.Between(ix, iy, sx, sy);

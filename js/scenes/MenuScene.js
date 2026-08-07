@@ -4,23 +4,61 @@
 
   var FONT = 'Trebuchet MS, sans-serif';
 
+  // The layout below was authored against the fixed 720x1560 design box
+  // (window.GAME_WIDTH/GAME_HEIGHT). Under Scale.EXPAND the live canvas can be
+  // larger, so authored coordinates are converted to fractions of the live
+  // size: the column stays centred on W/2 and spreads vertically against H
+  // exactly as it did against 1560. Element sizes (buttons, cards, sprites)
+  // stay fixed in pixels — only positions move.
+  function designX(x, W) { return x * W / window.GAME_WIDTH; }
+  function designY(y, H) { return y * H / window.GAME_HEIGHT; }
+
   class MenuScene extends Phaser.Scene {
     constructor() {
       super('MenuScene');
     }
 
     create() {
-      var W = window.GAME_WIDTH;
-      var H = window.GAME_HEIGHT;
+      // Live canvas size (Scale.EXPAND): at least GAME_WIDTH x GAME_HEIGHT.
+      var W = this.scale.width;
+      var H = this.scale.height;
 
       this.buildGround(W, H);
       this.buildScenery(W, H);
-      this.buildTitle(W);
-      this.buildRickyto(W);
-      this.buildRecordLine(W);
-      this.buildPlayButton(W);
-      this.buildHowToCard(W);
+      this.buildTitle(W, H);
+      this.buildRickyto(W, H);
+      this.buildRecordLine(W, H);
+      this.buildPlayButton(W, H);
+      this.buildHowToCard(W, H);
       this.buildFullscreenButton(W);
+      this.handleResize();
+    }
+
+    // Re-layout on live resizes (window drag, rotation, fullscreen toggle).
+    // The scene is stateless, so a debounced restart is the simplest robust
+    // option; the listener is removed on shutdown so restarts never stack.
+    handleResize() {
+      var self = this;
+      this.resizeTimer = null;
+
+      function onResize() {
+        if (self.resizeTimer) self.resizeTimer.remove();
+        // Debounce: continuous window drags fire resize rapidly; restart once
+        // the size has settled for 150ms.
+        self.resizeTimer = self.time.delayedCall(150, function () {
+          self.resizeTimer = null;
+          self.scene.restart();
+        });
+      }
+
+      this.scale.on('resize', onResize);
+      this.events.once('shutdown', function () {
+        self.scale.off('resize', onResize);
+        if (self.resizeTimer) {
+          self.resizeTimer.remove();
+          self.resizeTimer = null;
+        }
+      });
     }
 
     // Top-right fullscreen toggle. Only shown where the Fullscreen API exists
@@ -85,7 +123,8 @@
       drawPanel(bgColor);
       drawIcon(this.scale.isFullscreen);
 
-      var container = this.add.container(636, 156, [panel, icon]);
+      // Anchored to the live top-right corner (84px inset, as authored).
+      var container = this.add.container(W - 84, 156, [panel, icon]);
       container.setSize(size, size);
       container.setDepth(70);
       container.setInteractive({ useHandCursor: true });
@@ -136,17 +175,17 @@
     }
 
     buildScenery(W, H) {
-      this.add.image(200, 440, 'cabin').setOrigin(0.5, 1).setDepth(10);
-      this.add.image(600, 470, 'tree').setOrigin(0.5, 1).setDepth(10);
-      this.add.image(120, 1500, 'bush').setOrigin(0.5, 1).setDepth(11);
-      this.add.image(620, 1520, 'bush').setOrigin(0.5, 1).setDepth(11);
-      this.add.image(360, 1540, 'flowers').setOrigin(0.5, 1).setDepth(11);
-      this.add.image(90, 1420, 'flowers').setOrigin(0.5, 1).setDepth(11);
-      this.add.image(650, 1430, 'flowers').setOrigin(0.5, 1).setDepth(11);
+      this.add.image(designX(200, W), designY(440, H), 'cabin').setOrigin(0.5, 1).setDepth(10);
+      this.add.image(designX(600, W), designY(470, H), 'tree').setOrigin(0.5, 1).setDepth(10);
+      this.add.image(designX(120, W), designY(1500, H), 'bush').setOrigin(0.5, 1).setDepth(11);
+      this.add.image(designX(620, W), designY(1520, H), 'bush').setOrigin(0.5, 1).setDepth(11);
+      this.add.image(designX(360, W), designY(1540, H), 'flowers').setOrigin(0.5, 1).setDepth(11);
+      this.add.image(designX(90, W), designY(1420, H), 'flowers').setOrigin(0.5, 1).setDepth(11);
+      this.add.image(designX(650, W), designY(1430, H), 'flowers').setOrigin(0.5, 1).setDepth(11);
     }
 
-    buildTitle(W) {
-      var title = this.add.text(W / 2, 560, window.STRINGS.title, {
+    buildTitle(W, H) {
+      var title = this.add.text(W / 2, designY(560, H), window.STRINGS.title, {
         fontFamily: FONT,
         fontSize: '76px',
         fontStyle: 'bold',
@@ -165,7 +204,7 @@
         ease: 'Sine.easeInOut',
       });
 
-      this.add.text(W / 2, 630, window.STRINGS.subtitle, {
+      this.add.text(W / 2, designY(630, H), window.STRINGS.subtitle, {
         fontFamily: FONT,
         fontSize: '34px',
         fontStyle: 'bold',
@@ -176,9 +215,9 @@
       }).setOrigin(0.5).setDepth(50);
     }
 
-    buildRickyto(W) {
+    buildRickyto(W, H) {
       var cx = W / 2;
-      var groundY = 900;
+      var groundY = designY(900, H);
 
       this.add.image(cx, groundY, 'shadow').setOrigin(0.5, 0.5).setScale(2.6).setDepth(19);
 
@@ -195,8 +234,8 @@
         callbackScope: this,
       });
 
-      var chickenA = this.add.image(200, 930, 'chicken').setOrigin(0.5, 1).setScale(0.9).setDepth(18);
-      var chickenB = this.add.image(520, 915, 'chicken').setOrigin(0.5, 1).setScale(1.3).setDepth(21);
+      var chickenA = this.add.image(designX(200, W), designY(930, H), 'chicken').setOrigin(0.5, 1).setScale(0.9).setDepth(18);
+      var chickenB = this.add.image(designX(520, W), designY(915, H), 'chicken').setOrigin(0.5, 1).setScale(1.3).setDepth(21);
       this.tweens.add({
         targets: chickenA, y: '-=10', duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut',
       });
@@ -232,7 +271,7 @@
       });
     }
 
-    buildRecordLine(W) {
+    buildRecordLine(W, H) {
       var best = window.Records.getBestMs();
       var line, style;
       if (best !== null) {
@@ -242,7 +281,7 @@
         line = window.STRINGS.noRecords;
         style = { fontSize: '32px', color: '#ffe9c9' };
       }
-      this.add.text(W / 2, 1000, line, {
+      this.add.text(W / 2, designY(1000, H), line, {
         fontFamily: FONT,
         fontSize: style.fontSize,
         fontStyle: 'bold',
@@ -253,9 +292,9 @@
       }).setOrigin(0.5).setDepth(50);
     }
 
-    buildPlayButton(W) {
+    buildPlayButton(W, H) {
       var self = this;
-      var btn = window.makeButton(this, W / 2, 1140, window.STRINGS.play, {
+      var btn = window.makeButton(this, W / 2, designY(1140, H), window.STRINGS.play, {
         width: 420, height: 120, fontSize: '52px',
       }, function () {
         window.GameAudio.play('go');
@@ -272,11 +311,11 @@
       });
     }
 
-    buildHowToCard(W) {
+    buildHowToCard(W, H) {
       var panelW = 640;
       var panelH = 300;
       var panelX = (W - panelW) / 2;
-      var panelY = 1230;
+      var panelY = designY(1230, H);
 
       var g = this.add.graphics().setDepth(55);
       g.fillStyle(0x000000, 0.25);
