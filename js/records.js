@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var RECORDS_KEY = '************************';
+  var RECORDS_KEY = 'rickyto-finde-records-v1';
   var MAX_ENTRIES = 5;
 
   function load() {
