@@ -21,7 +21,32 @@
   //   Cmaj7 -> Am7 -> Fmaj7 -> Gadd9, 2 bars (8 beats) each.
   // ---------------------------------------------------------------------------
 
-  var STORAGE_KEY = 'rickyto-finde-muted';
+  var MUTED_KEY = ['rickyto', 'finde', 'muted'].join('-');
+
+  // iOS routes Web Audio through the "ambient" audio session, which the
+  // ringer (silent) switch mutes even though desktop browsers play fine.
+  // Looping a silent <audio> element switches the session to "playback",
+  // which ignores the switch. Must be kicked off inside a user gesture.
+  var SILENT_WAV = 'data:audio/wav;base64,UklGRrQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YZABAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA';
+  var silentMedia = null;
+
+  function ensureMediaPlayback() {
+    try {
+      if (!silentMedia) {
+        silentMedia = document.createElement('audio');
+        silentMedia.setAttribute('playsinline', '');
+        silentMedia.setAttribute('preload', 'auto');
+        silentMedia.loop = true;
+        silentMedia.src = SILENT_WAV;
+      }
+      var p = silentMedia.play();
+      if (p && p.catch) {
+        p.catch(function () {});
+      }
+    } catch (e) {
+      // Silent-switch bypass is best-effort only.
+    }
+  }
 
   var MASTER_GAIN = 0.9;
   var MUSIC_BUS_GAIN = 0.5;
@@ -77,7 +102,7 @@
 
   var muted = false;
   try {
-    muted = window.localStorage.getItem(STORAGE_KEY) === 'true';
+    muted = window.localStorage.getItem(MUTED_KEY) === 'true';
   } catch (e) {
     muted = false;
   }
@@ -94,7 +119,7 @@
 
   function persistMuted() {
     try {
-      window.localStorage.setItem(STORAGE_KEY, muted ? 'true' : 'false');
+      window.localStorage.setItem(MUTED_KEY, muted ? 'true' : 'false');
     } catch (e) {
       // localStorage may be unavailable (private mode); ignore.
     }
@@ -531,7 +556,7 @@
       if (!ctx || music.playing) {
         return;
       }
-      if (ctx.state === 'suspended' && ctx.resume) {
+      if (ctx.state !== 'running' && ctx.resume) {
         var p = ctx.resume();
         if (p && p.then) {
           p.then(function () {
@@ -759,6 +784,19 @@
 
   // --- Public API ------------------------------------------------------------------
 
+  // Classic WebKit unlock: starting any buffer inside the gesture flips the
+  // context into a playable state even when resume() alone is not enough.
+  function kickContext() {
+    try {
+      var src = ctx.createBufferSource();
+      src.buffer = ctx.createBuffer(1, 1, 22050);
+      src.connect(ctx.destination);
+      src.start(0);
+    } catch (e) {
+      // Best effort.
+    }
+  }
+
   function unlock() {
     try {
       if (!ctx) {
@@ -770,7 +808,9 @@
         buildGraph();
         noiseBuffer = buildNoiseBuffer();
       }
-      if (ctx.state === 'suspended' && ctx.resume) {
+      ensureMediaPlayback();
+      kickContext();
+      if (ctx.state !== 'running' && ctx.resume) {
         var p = ctx.resume();
         if (p && p.then) {
           p.then(function () {
@@ -789,11 +829,54 @@
     }
   }
 
+  // iOS suspends (or "interrupts") the context when the tab loses focus or
+  // the phone locks; bring everything back when the player returns.
+  function autoResume() {
+    if (!ctx) {
+      return;
+    }
+    try {
+      ensureMediaPlayback();
+      if (ctx.state !== 'running' && ctx.resume) {
+        var p = ctx.resume();
+        if (p && p.then) {
+          p.then(function () { startMusic(); }).catch(function () {});
+        }
+      } else {
+        startMusic();
+      }
+    } catch (e) {
+      // Best effort.
+    }
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible') {
+      autoResume();
+    }
+  });
+  window.addEventListener('pageshow', autoResume);
+
   function ready() {
     return !!ctx && !muted && ctx.state === 'running';
   }
 
+  function isRunning() {
+    return !!ctx && ctx.state === 'running';
+  }
+
   function play(name) {
+    // A tap that tries to play a sound is also a user gesture: use it to
+    // nudge a stuck (suspended/interrupted) context back to life.
+    if (ctx && ctx.state !== 'running' && ctx.resume) {
+      try {
+        var pr = ctx.resume();
+        if (pr && pr.catch) {
+          pr.catch(function () {});
+        }
+      } catch (e) {
+        // Ignore; the sound is simply skipped below.
+      }
+    }
     if (!ready()) {
       return;
     }
@@ -830,6 +913,7 @@
 
   window.GameAudio = {
     unlock: unlock,
+    isRunning: isRunning,
     play: play,
     startMusic: startMusic,
     stopMusic: stopMusic,
