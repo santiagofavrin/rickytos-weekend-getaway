@@ -561,7 +561,8 @@ window.GameScene = class GameScene extends Phaser.Scene {
 
     this.burst(spotX, spotY - 24, 4 + Math.floor(Math.random() * 3), 2);
     window.floatText(this, spotX, spotY - 56,
-      window.STRINGS.pick(window.STRINGS.eatPraise), { color: '#ffe28a' });
+      window.STRINGS.pick(window.STRINGS.eatPraise),
+      { color: '#ffe28a', duration: 2600, rise: 110 });
 
     const idx = this.chickens.indexOf(chicken);
     if (idx !== -1) this.chickens.splice(idx, 1);

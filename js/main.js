@@ -31,14 +31,23 @@
   var game = new Phaser.Game(config);
   window.game = game;
 
-  // iOS requires a user gesture before audio can play.
+  // iOS requires a user gesture before audio can play. touchend is the most
+  // reliable unlock event on WebKit, so listen broadly and keep listening
+  // until the context is actually running (a single attempt can fail).
   function unlockAudio() {
-    if (window.GameAudio) window.GameAudio.unlock();
-    document.removeEventListener('pointerdown', unlockAudio);
-    document.removeEventListener('touchstart', unlockAudio);
+    if (!window.GameAudio) return;
+    window.GameAudio.unlock();
+    if (window.GameAudio.isRunning && window.GameAudio.isRunning()) {
+      document.removeEventListener('pointerdown', unlockAudio);
+      document.removeEventListener('touchstart', unlockAudio);
+      document.removeEventListener('touchend', unlockAudio);
+      document.removeEventListener('click', unlockAudio);
+    }
   }
   document.addEventListener('pointerdown', unlockAudio);
   document.addEventListener('touchstart', unlockAudio);
+  document.addEventListener('touchend', unlockAudio);
+  document.addEventListener('click', unlockAudio);
 
   // Prevent long-press / double-tap zoom quirks on iOS Safari.
   document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
@@ -121,12 +130,20 @@
       strokeThickness: 8,
       align: 'center',
     }).setOrigin(0.5).setDepth(options.depth || 5000);
+    // Stay fully readable while rising, then fade out at the end.
+    var duration = options.duration || 1100;
     scene.tweens.add({
       targets: text,
       y: y - (options.rise || 90),
-      alpha: 0,
-      duration: options.duration || 1100,
+      duration: duration,
       ease: 'Cubic.easeOut',
+    });
+    scene.tweens.add({
+      targets: text,
+      alpha: 0,
+      delay: duration * 0.55,
+      duration: duration * 0.45,
+      ease: 'Cubic.easeIn',
       onComplete: function () { text.destroy(); },
     });
     return text;
