@@ -52,6 +52,7 @@
 
   var OUT = '#3a2417';        // consistent dark-brown outline
   var EYE = '#241812';
+  var SCLERA = '#f2ede2';     // soft eye white (the shine pixel stays pure white)
 
   // Rickyto (brown dachshund, green sweater with pink stripes)
   var BROWN = '#a0662c';      // body
@@ -282,9 +283,21 @@
         G.p(19, 5, BROWND);
         G.p(20, 4, BROWND);
       }
-      // big cute eye with shine
-      G.r(27, 6, 2, 2, EYE);
+      // big glossy puppy eye: pure-white shine top-left, soft-white sclera
+      // under it, dark pupil filling the right column (gazing at the snout).
+      // The eye stays open on idle2 too: at the 450ms idle frame alternation
+      // a closed-eye twitch frame would read as constant blinking.
       G.p(27, 6, '#ffffff');
+      G.p(27, 7, SCLERA);
+      G.p(28, 6, EYE);
+      G.p(28, 7, EYE);
+      // mouth line under the nose; walk frames smile (upturned back corner)
+      G.p(30, 10, MOUTH);
+      G.p(31, 10, MOUTH);
+      if (mode === 'walk1' || mode === 'walk2') G.p(29, 9, MOUTH);
+      // single blush pixel with a fur gap below the eye (two stacked pixels
+      // touching the eye read as a tear streak)
+      G.p(28, 9, BLUSH);
     } else {
       // head lowered to ground level at front-right
       G.r(23, 12, 8, 8, OUT);
@@ -303,15 +316,16 @@
         G.p(30, 18, PINK);        // tiny tongue
         G.r(29, 19, 3, 1, BROWN); // lower jaw
       } else {
-        // mouth closed on the food
+        // mouth closed on the food, tongue tip poking out mid-chew
         G.r(29, 16, 4, 3, TAN);
         G.r(31, 15, 2, 2, NOSE);
         G.r(29, 19, 4, 1, OUT);   // closed mouth line
+        G.p(31, 19, PINK);        // little tongue tip
       }
-      // happy ^ eye
-      G.p(26, 15, EYE);
-      G.p(27, 14, EYE);
+      // closed happy eye: little 2px 'n' arc on the visible cheek
+      G.p(28, 14, EYE);
       G.p(28, 15, EYE);
+      G.p(29, 14, EYE);
     }
   }
 
@@ -357,13 +371,15 @@
     // big floppy ear: starts at the top of the head, hangs below the jaw
     G.r(22, 4, 6, 11, OUT);
     G.r(23, 5, 4, 9, BROWND);
-    // cute focused face
-    G.r(27, 6, 2, 2, EYE);
-    G.p(27, 6, '#ffffff');
-    G.p(28, 5, BROWND);       // little focused brow
-    G.p(30, 11, MOUTH);       // determined mouth
-    G.p(25, 9, BLUSH);
-    G.p(26, 10, BLUSH);
+    // half-lidded focused face: fur-colored lid over the top row of the eye,
+    // soft-white sclera + dark pupil peeking below, flat mouth, cheek blush
+    G.p(27, 6, BROWN);        // lid over the upper half of the eye
+    G.p(28, 6, BROWN);
+    G.p(27, 7, SCLERA);
+    G.p(28, 7, EYE);          // pupil
+    G.p(30, 10, MOUTH);       // flat mouth under the nose
+    G.p(31, 10, MOUTH);
+    G.p(28, 9, BLUSH);        // single blush pixel, fur gap below the eye
 
     // little light-yellow stream arcing down-left to the ground behind him
     G.p(4, 18 - up, PEEL);
@@ -412,16 +428,25 @@
     G.r(21, 3, 4, 9, BROWND);
 
     if (frame === 1) {
-      // concentrating: eyes half closed + flat mouth
-      G.r(24, 5, 2, 1, EYE);
-      G.p(28, 9, MOUTH);
+      // concentrating: half-lidded eye (lid over the top row, sclera + pupil
+      // peeking below), tiny angled brow dipping toward the snout, flat mouth
+      G.p(26, 4, BROWN);        // lid
+      G.p(27, 4, BROWN);
+      G.p(26, 5, SCLERA);
+      G.p(27, 5, EYE);          // pupil
+      G.p(26, 3, BROWND);       // angled brow...
+      G.p(27, 4, BROWND);       // ...pressing down onto the lid
+      G.p(28, 8, MOUTH);        // flat mouth under the nose
+      G.p(29, 8, MOUTH);
     } else {
-      // eyes closed arc + blush + a tiny sweat drop
-      G.p(24, 5, EYE);
-      G.p(25, 6, EYE);
+      // happy effort: eyes closed in a little 'n' arc, cheek blush, a small
+      // content mouth, and the tiny sweat drop flying off the ear
+      G.p(26, 4, EYE);
       G.p(26, 5, EYE);
-      G.p(23, 7, BLUSH);
-      G.p(24, 8, BLUSH);
+      G.p(27, 4, EYE);
+      G.p(27, 8, BLUSH);
+      G.p(28, 8, MOUTH);
+      G.p(29, 8, MOUTH);
       G.p(19, 1, DROP);
       G.p(19, 2, DROPD);
     }
@@ -523,25 +548,42 @@
     }
 
     if (C.glasses) {
-      // thin green glasses: two square lens frames + bridge + temples
-      G.r(9, 6, 3, 1, C.glasses);
-      G.r(9, 8, 3, 1, C.glasses);
-      G.p(9, 7, C.glasses);
-      G.p(11, 7, C.glasses);
-      G.r(13, 6, 3, 1, C.glasses);
-      G.r(13, 8, 3, 1, C.glasses);
-      G.p(13, 7, C.glasses);
-      G.p(15, 7, C.glasses);
-      G.p(12, 7, C.glasses);
-      G.p(8, 7, C.glasses);
-      G.p(16, 7, C.glasses);
+      // signature green glasses: two rectangular 1px-thick frames (4x4 each)
+      // joined by a 1px bridge, every lens holding a real glossy eye
+      G.r(8, 6, 4, 1, C.glasses);            // left lens frame
+      G.r(8, 9, 4, 1, C.glasses);
+      G.r(8, 7, 1, 2, C.glasses);
+      G.r(11, 7, 1, 2, C.glasses);
+      G.r(13, 6, 4, 1, C.glasses);           // right lens frame
+      G.r(13, 9, 4, 1, C.glasses);
+      G.r(13, 7, 1, 2, C.glasses);
+      G.r(16, 7, 1, 2, C.glasses);
+      G.p(12, 7, C.glasses);                 // 1px bridge
+      // eyes inside the lenses: shine + sclera on the outer column, dark
+      // pupil filling the inner column (gazing toward the nose)
+      G.p(9, 7, '#ffffff');
+      G.p(9, 8, SCLERA);
       G.p(10, 7, EYE);
+      G.p(10, 8, EYE);
+      G.p(15, 7, '#ffffff');
+      G.p(15, 8, SCLERA);
       G.p(14, 7, EYE);
+      G.p(14, 8, EYE);
     } else {
+      // glossy cartoon eyes: shine + sclera on the outer column, dark pupil
+      // filling the inner column, short brown brows 1px above
+      G.p(9, 7, '#ffffff');
+      G.p(9, 8, SCLERA);
       G.p(10, 7, EYE);
+      G.p(10, 8, EYE);
+      G.p(15, 7, '#ffffff');
+      G.p(15, 8, SCLERA);
       G.p(14, 7, EYE);
-      G.p(10, 6, C.hairDark); // eyebrows
+      G.p(14, 8, EYE);
+      G.p(9, 6, C.hairDark);  // eyebrows
+      G.p(10, 6, C.hairDark);
       G.p(14, 6, C.hairDark);
+      G.p(15, 6, C.hairDark);
     }
 
     // friendly smile + blush
@@ -647,24 +689,39 @@
     }
 
     if (C.glasses) {
-      G.r(9, 12, 3, 1, C.glasses);
-      G.r(9, 14, 3, 1, C.glasses);
-      G.p(9, 13, C.glasses);
-      G.p(11, 13, C.glasses);
-      G.r(13, 12, 3, 1, C.glasses);
-      G.r(13, 14, 3, 1, C.glasses);
-      G.p(13, 13, C.glasses);
-      G.p(15, 13, C.glasses);
-      G.p(12, 13, C.glasses);
-      G.p(8, 13, C.glasses);
-      G.p(16, 13, C.glasses);
+      // signature green glasses (same build as the standing face, crouch
+      // offset): two rectangular 1px frames + 1px bridge, glossy eyes inside
+      G.r(8, 12, 4, 1, C.glasses);           // left lens frame
+      G.r(8, 15, 4, 1, C.glasses);
+      G.r(8, 13, 1, 2, C.glasses);
+      G.r(11, 13, 1, 2, C.glasses);
+      G.r(13, 12, 4, 1, C.glasses);          // right lens frame
+      G.r(13, 15, 4, 1, C.glasses);
+      G.r(13, 13, 1, 2, C.glasses);
+      G.r(16, 13, 1, 2, C.glasses);
+      G.p(12, 13, C.glasses);                // 1px bridge
+      G.p(9, 13, '#ffffff');
+      G.p(9, 14, SCLERA);
       G.p(10, 13, EYE);
+      G.p(10, 14, EYE);
+      G.p(15, 13, '#ffffff');
+      G.p(15, 14, SCLERA);
       G.p(14, 13, EYE);
+      G.p(14, 14, EYE);
     } else {
+      // glossy eyes + short brown brows (same as standing, crouch offset)
+      G.p(9, 13, '#ffffff');
+      G.p(9, 14, SCLERA);
       G.p(10, 13, EYE);
+      G.p(10, 14, EYE);
+      G.p(15, 13, '#ffffff');
+      G.p(15, 14, SCLERA);
       G.p(14, 13, EYE);
+      G.p(14, 14, EYE);
+      G.p(9, 12, C.hairDark);  // eyebrows
       G.p(10, 12, C.hairDark);
       G.p(14, 12, C.hairDark);
+      G.p(15, 12, C.hairDark);
     }
 
     // friendly smile + blush
