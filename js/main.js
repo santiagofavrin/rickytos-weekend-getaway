@@ -98,6 +98,17 @@
     return container;
   };
 
+  // Fullscreen helpers. iOS Safari has no Fullscreen API, so callers should
+  // hide their toggle when unavailable (iPhone users get it via Home Screen).
+  window.fullscreenAvailable = function () {
+    return !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+  };
+  window.toggleFullscreen = function (scene) {
+    if (!window.fullscreenAvailable()) return;
+    if (scene.scale.isFullscreen) scene.scale.stopFullscreen();
+    else scene.scale.startFullscreen();
+  };
+
   // Shared helper: floating text that rises and fades (world-space feedback).
   window.floatText = function (scene, x, y, message, options) {
     options = options || {};

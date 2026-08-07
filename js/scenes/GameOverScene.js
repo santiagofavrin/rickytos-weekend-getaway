@@ -24,6 +24,7 @@
 
       this.buildGround(W, H);
       this.buildPanel(W);
+      this.buildSong(W);
       this.buildHeader(W);
       this.buildRickyto(W);
       this.buildTime(W);
@@ -64,6 +65,26 @@
       g.fillRoundedRect(panelX, panelTop, panelW, panelH, 32);
       g.lineStyle(4, 0xffe9c9, 0.6);
       g.strokeRoundedRect(panelX, panelTop, panelW, panelH, 32);
+    }
+
+    buildSong(W) {
+      var song = this.add.text(360, 185, window.STRINGS.song, {
+        fontFamily: FONT,
+        fontSize: '30px',
+        fontStyle: 'italic',
+        color: '#fff3d6',
+        align: 'center',
+        wordWrap: { width: 620 },
+      }).setOrigin(0.5, 0.5).setDepth(40);
+
+      this.tweens.add({
+        targets: song,
+        alpha: { from: 0.75, to: 1 },
+        duration: 1400,
+        yoyo: true,
+        repeat: -1,
+        ease: 'Sine.easeInOut',
+      });
     }
 
     buildHeader(W) {

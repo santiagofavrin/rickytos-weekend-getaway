@@ -20,6 +20,103 @@
       this.buildRecordLine(W);
       this.buildPlayButton(W);
       this.buildHowToCard(W);
+      this.buildFullscreenButton(W);
+    }
+
+    // Top-right fullscreen toggle. Only shown where the Fullscreen API exists
+    // (absent on iOS Safari), and drawn with graphics since the ⛶ glyph is
+    // unreliable across fonts.
+    buildFullscreenButton(W) {
+      if (!window.fullscreenAvailable || !window.fullscreenAvailable()) return;
+
+      var self = this;
+      var size = 96;
+      var bgColor = 0x4a7abf;
+      var bgColorDown = 0x36598c;
+
+      var panel = this.add.graphics();
+      var icon = this.add.graphics();
+
+      function drawPanel(color) {
+        panel.clear();
+        panel.fillStyle(0x000000, 0.25);
+        panel.fillRoundedRect(-size / 2 + 6, -size / 2 + 10, size, size, 22);
+        panel.fillStyle(color, 1);
+        panel.fillRoundedRect(-size / 2, -size / 2, size, size, 22);
+        panel.lineStyle(5, 0xffffff, 0.85);
+        panel.strokeRoundedRect(-size / 2, -size / 2, size, size, 22);
+      }
+
+      // Draw the expand/contract "corner brackets" icon within a ~40px area.
+      // Each corner is an L made of a horizontal + vertical arm that grows from
+      // the corner tip toward the centre. "expand" keeps the tips at the outer
+      // edge; "contract" insets the tips so the arms point back outward.
+      function drawIcon(isFullscreen) {
+        icon.clear();
+        icon.fillStyle(0xffffff, 1);
+        var half = 20;   // outer reach from centre in each direction
+        var arm = 16;    // bracket arm length
+        var t = 5;       // bracket thickness
+        var corners = [
+          { sx: -1, sy: -1 },
+          { sx: 1, sy: -1 },
+          { sx: -1, sy: 1 },
+          { sx: 1, sy: 1 },
+        ];
+        for (var j = 0; j < corners.length; j++) {
+          var dirX = corners[j].sx;
+          var dirY = corners[j].sy;
+          var tipX = dirX * half;
+          var tipY = dirY * half;
+          if (isFullscreen) {
+            // "contract": inset the corner tips toward the centre.
+            tipX = dirX * (half - arm);
+            tipY = dirY * (half - arm);
+          }
+          // Horizontal arm: starts at the tip, extends 'arm' toward the centre.
+          var hx = dirX < 0 ? tipX : tipX - arm + t;
+          icon.fillRect(hx, dirY < 0 ? tipY : tipY - t, arm, t);
+          // Vertical arm: starts at the tip, extends 'arm' toward the centre.
+          var vy = dirY < 0 ? tipY : tipY - arm + t;
+          icon.fillRect(dirX < 0 ? tipX : tipX - t, vy, t, arm);
+        }
+      }
+
+      drawPanel(bgColor);
+      drawIcon(this.scale.isFullscreen);
+
+      var container = this.add.container(636, 156, [panel, icon]);
+      container.setSize(size, size);
+      container.setDepth(70);
+      container.setInteractive({ useHandCursor: true });
+
+      container.on('pointerdown', function () {
+        drawPanel(bgColorDown);
+        container.setScale(0.94);
+      });
+      container.on('pointerout', function () {
+        drawPanel(bgColor);
+        container.setScale(1);
+      });
+      container.on('pointerup', function () {
+        drawPanel(bgColor);
+        container.setScale(1);
+        window.GameAudio.play('tap');
+        window.toggleFullscreen(self);
+      });
+
+      // Keep the icon in sync with the real fullscreen state.
+      function refreshIcon() {
+        drawIcon(self.scale.isFullscreen);
+      }
+      this.scale.on('fullscreenchange', refreshIcon);
+      this.scale.on('enterfullscreen', refreshIcon);
+      this.scale.on('leavefullscreen', refreshIcon);
+      this.events.once('shutdown', function () {
+        self.scale.off('fullscreenchange', refreshIcon);
+        self.scale.off('enterfullscreen', refreshIcon);
+        self.scale.off('leavefullscreen', refreshIcon);
+      });
     }
 
     // Tiled iso-grass floor across the whole screen, alternating variants.

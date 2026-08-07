@@ -59,6 +59,9 @@ window.GameScene = class GameScene extends Phaser.Scene {
     this.walkTargetChicken = null;
     this.chickens = [];
     this.banner = null;
+    this.toast = null;
+    this.toastTimer = null;
+    this.pendingChicken = null;
     this.eventTimer = null;
     this.rickyAnim = 'idle';
     this.rickyFrame = 1;
@@ -232,7 +235,20 @@ window.GameScene = class GameScene extends Phaser.Scene {
     this.input.on('pointerdown', (pointer) => {
       // Taps on the HUD strip (screen space) never reach the world.
       if (pointer.y < 265) return;
-      const chicken = this.findTappedChicken(pointer.worldX, pointer.worldY);
+      let chicken = this.findTappedChicken(pointer.worldX, pointer.worldY);
+      if (!chicken) {
+        // Lenient assist: a near-miss within 130px of the CURRENT smallest
+        // chicken's visual center still counts as tapping it, so fat fingers
+        // on a phone don't turn into accidental ground walks.
+        const smallest = this.getSmallestChicken();
+        if (smallest && smallest.sprite.active) {
+          const cx = smallest.sprite.x;
+          const cy = smallest.sprite.y - smallest.sprite.displayHeight * 0.25;
+          const dx = pointer.worldX - cx;
+          const dy = pointer.worldY - cy;
+          if (Math.sqrt(dx * dx + dy * dy) <= 130) chicken = smallest;
+        }
+      }
       if (chicken) {
         this.onChickenTap(chicken, pointer);
       } else if (!this.inputLocked && !this.eating) {
@@ -333,18 +349,44 @@ window.GameScene = class GameScene extends Phaser.Scene {
 
   onChickenTap(chicken, pointer) {
     if (this.inputLocked || this.celebrating) {
-      if (this.eating) return; // chewing: ignore silently
+      if (this.eating) {
+        // Chewing: a tap on the NEXT smallest chicken (the one being eaten
+        // is already out of this.chickens) queues it up, so Rickyto heads
+        // there the moment he swallows. Other chickens stay silent.
+        if (!this.celebrating && chicken === this.getSmallestChicken()) {
+          this.pendingChicken = chicken;
+          window.GameAudio.play('tap');
+          if (!chicken.pulsing) {
+            chicken.pulsing = true;
+            this.tweens.add({
+              targets: chicken.sprite,
+              scaleX: chicken.baseScale * 1.12,
+              scaleY: chicken.baseScale * 1.12,
+              duration: 140,
+              yoyo: true,
+              onComplete: () => { chicken.pulsing = false; },
+            });
+          }
+        }
+        return;
+      }
+      // Event lock: queue the smallest chicken so the tap is not lost, then
+      // (throttled) explain why Rickyto is not moving yet.
+      if (!this.celebrating && chicken === this.getSmallestChicken()) {
+        this.pendingChicken = chicken;
+      }
       const now = this.time.now;
       if (now - this.lastBusyFeedback >= BUSY_THROTTLE_MS) {
         this.lastBusyFeedback = now;
         window.GameAudio.play('wrong');
-        window.floatText(this, pointer.worldX, pointer.worldY - 24, window.STRINGS.busy, { fontSize: '32px' });
+        this.showToast(window.STRINGS.busy, 'info');
       }
       return;
     }
     const correct = this.getSmallestChicken();
     if (chicken === correct) {
       if (this.walkTargetChicken === chicken) return; // already on the way
+      this.pendingChicken = null; // fresh correct tap supersedes any queue
       this.startWalkToChicken(chicken);
     } else {
       this.wrongFeedback(chicken);
@@ -374,8 +416,7 @@ window.GameScene = class GameScene extends Phaser.Scene {
       });
     }
 
-    window.floatText(this, sprite.x, sprite.y - 64,
-      window.STRINGS.pick(window.STRINGS.wrongPiece), { color: '#ffb4b4', fontSize: '30px' });
+    this.showToast(window.STRINGS.pick(window.STRINGS.wrongPiece), 'wrong');
 
     // Teach the goal: pulse the actual smallest chicken once.
     const smallest = this.getSmallestChicken();
@@ -424,6 +465,11 @@ window.GameScene = class GameScene extends Phaser.Scene {
       ease: 'Cubic.easeOut',
       onComplete: () => sparkle.destroy(),
     });
+
+    // Sometimes also spell the hint out (screen-fixed, finger-safe).
+    if (Math.random() < 0.4) {
+      this.showToast(window.STRINGS.pick(window.STRINGS.hintLines), 'info');
+    }
   }
 
   // ------------------------------------------------------------- walk & eat
@@ -488,6 +534,14 @@ window.GameScene = class GameScene extends Phaser.Scene {
       } else {
         this.inputLocked = false;
         this.lastProgressTime = this.time.now;
+        // A tap queued during the meal sends Rickyto straight to that chicken.
+        if (this.pendingChicken) {
+          const pending = this.pendingChicken;
+          this.pendingChicken = null;
+          if (pending.sprite.active && this.chickens.indexOf(pending) !== -1) {
+            this.startWalkToChicken(pending);
+          }
+        }
       }
     });
   }
@@ -520,7 +574,11 @@ window.GameScene = class GameScene extends Phaser.Scene {
     this.inputLocked = true;
     this.lastProgressTime = this.time.now;
 
-    // If Rickyto was walking, he stops in place; the chicken stays.
+    // If Rickyto was walking to a chicken, remember it so he resumes once
+    // the parent finishes; he stops in place and the chicken stays.
+    if (this.walkTargetChicken) {
+      this.pendingChicken = this.walkTargetChicken;
+    }
     this.walkTarget = null;
     this.walkTargetChicken = null;
 
@@ -621,6 +679,15 @@ window.GameScene = class GameScene extends Phaser.Scene {
     this.inputLocked = false;
     this.lastProgressTime = this.time.now;
 
+    // Resume a chicken walk the accident interrupted (or queued during it).
+    if (this.pendingChicken) {
+      const pending = this.pendingChicken;
+      this.pendingChicken = null;
+      if (pending.sprite.active && this.chickens.indexOf(pending) !== -1) {
+        this.startWalkToChicken(pending);
+      }
+    }
+
     const text = this.add.text(0, 0, S.pick(lines), {
       fontFamily: 'Trebuchet MS, sans-serif',
       fontSize: '30px',
@@ -694,6 +761,62 @@ window.GameScene = class GameScene extends Phaser.Scene {
         walkAnim.remove();
         if (parent.active) parent.destroy();
       },
+    });
+  }
+
+  // ------------------------------------------------------------------ toast
+
+  // Screen-fixed feedback panel the player's finger can never cover. Only
+  // one toast exists at a time; a new one replaces the old one outright.
+  showToast(msg, kind) {
+    if (this.toastTimer) { this.toastTimer.remove(false); this.toastTimer = null; }
+    if (this.toast) {
+      this.tweens.killTweensOf(this.toast);
+      this.toast.destroy();
+      this.toast = null;
+    }
+
+    const text = this.add.text(0, 0, msg, {
+      fontFamily: 'Trebuchet MS, sans-serif',
+      fontSize: '40px',
+      fontStyle: 'bold',
+      color: '#ffffff',
+      align: 'center',
+      wordWrap: { width: 560, useAdvancedWrap: true },
+    }).setOrigin(0.5);
+
+    const w = text.width + 64;  // ~32px horizontal padding
+    const h = text.height + 48; // ~24px vertical padding
+    const g = this.add.graphics();
+    g.fillStyle(kind === 'wrong' ? 0x7a2b1d : 0x1c2b1a, 0.92);
+    g.fillRoundedRect(-w / 2, -h / 2, w, h, 22);
+
+    const toast = this.add.container(360, 430, [g, text])
+      .setDepth(8400)
+      .setScrollFactor(0);
+    toast.setScale(0.7);
+    toast.setAlpha(0);
+    this.toast = toast;
+
+    this.tweens.add({
+      targets: toast,
+      scaleX: 1,
+      scaleY: 1,
+      alpha: 1,
+      duration: 200,
+      ease: 'Back.easeOut',
+    });
+
+    this.toastTimer = this.time.delayedCall(2100, () => {
+      this.toastTimer = null;
+      if (this.toast !== toast) return; // superseded by a newer toast
+      this.toast = null;
+      this.tweens.add({
+        targets: toast,
+        alpha: 0,
+        duration: 250,
+        onComplete: () => toast.destroy(),
+      });
     });
   }
 
@@ -795,6 +918,7 @@ window.GameScene = class GameScene extends Phaser.Scene {
     this.inputLocked = true;
     this.celebrating = true;
     this.timeFrozen = true;
+    this.pendingChicken = null;
     const finalMs = Math.round(this.time.now - this.startTime);
     this.elapsedMs = finalMs;
     this.timerText.setText(window.Records.formatTime(finalMs));
