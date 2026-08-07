@@ -273,13 +273,14 @@
       G.r(29, 8, 4, 4, OUT);
       G.r(29, 9, 3, 2, TAN);
       G.r(31, 7, 2, 2, NOSE);
-      // big floppy ear (idle2: twitched 1px up + motion ticks)
-      var ey = mode === 'idle2' ? 2 : 3;
-      G.r(22, ey, 5, 9, OUT);
-      G.r(23, ey + 1, 3, 7, BROWND);
+      // big floppy ear: starts at the top of the head (row 4) and hangs well
+      // below the jaw (idle2: flicked 1px outward + motion ticks)
+      var ex = mode === 'idle2' ? 21 : 22;
+      G.r(ex, 4, 6, 11, OUT);
+      G.r(ex + 1, 5, 4, 9, BROWND);
       if (mode === 'idle2') {
-        G.p(21, 1, BROWND);
-        G.p(20, 2, BROWND);
+        G.p(19, 5, BROWND);
+        G.p(20, 4, BROWND);
       }
       // big cute eye with shine
       G.r(27, 6, 2, 2, EYE);
@@ -288,9 +289,10 @@
       // head lowered to ground level at front-right
       G.r(23, 12, 8, 8, OUT);
       G.r(24, 13, 6, 6, BROWN);
-      // ear flops down
-      G.r(22, 11, 5, 9, OUT);
-      G.r(23, 12, 3, 7, BROWND);
+      // ear flops down from the top of the lowered head (row 12), hanging
+      // well below the jaw, nearly to the ground
+      G.r(22, 12, 6, 10, OUT);
+      G.r(23, 13, 4, 8, BROWND);
       // snout on the ground
       G.r(28, 16, 5, 5, OUT);
       if (mode === 'eat1') {
@@ -313,64 +315,116 @@
     }
   }
 
-  // Squatting pose: 33x23 logical grid (132x92 canvas). Feet/haunch on row 22.
-  function drawSquat(G, frame) {
-    // tail straight up with a little curl
-    G.r(2, 6, 2, 8, BROWND);
-    G.p(4, 5, BROWND);
-    G.p(4, 6, BROWND);
+  // Peeing pose: 33x23 logical grid (132x92 canvas). Feet/stream on row 22.
+  // Standing on three legs, visible hind leg (rear = left) lifted up and out.
+  function drawPeePose(G, frame) {
+    var up = frame === 2 ? 1 : 0;   // frame 2: leg + stream 1px higher
 
-    // body: butt lowered at the rear, chest higher at the front (arched back)
-    G.r(4, 14, 13, 8, OUT);   // rear block
-    G.r(14, 11, 13, 8, OUT);  // front block
-    G.r(14, 17, 8, 4, OUT);   // belly connector
-    G.r(5, 15, 11, 6, BROWN);
-    G.r(15, 12, 10, 6, BROWN);
-    G.r(15, 17, 6, 3, BROWN);
+    // tail up
+    G.r(1, 8, 2, 5, BROWND);
+    G.p(2, 7, BROWND);
+    G.p(3, 8, BROWND);
 
-    // sweater draped over the sloped back (two blocks)
-    G.r(15, 12, 6, 6, SWG);
-    G.r(15, 12, 6, 1, SWGD);
-    G.r(15, 14, 6, 2, PINK);
-    G.r(15, 17, 6, 1, SWGD);
-    G.r(10, 15, 6, 5, SWG);
-    G.r(10, 16, 6, 1, PINK);
-    G.r(10, 18, 6, 1, PINK);
-    G.r(10, 19, 6, 1, SWGD);
+    // long body with a slight forward lean (rear a touch lower)
+    G.r(4, 12, 12, 6, OUT);   // rear block
+    G.r(14, 11, 13, 7, OUT);  // front block
+    G.r(5, 13, 10, 4, BROWN);
+    G.r(15, 12, 11, 5, BROWN);
+    G.r(5, 15, 4, 2, TAN);    // rear belly
+    G.r(22, 15, 3, 1, TAN);   // chest underside
 
-    // folded rear haunch touching the ground
-    G.r(5, 17, 8, 6, OUT);
-    G.r(6, 18, 6, 4, BROWND);
-    // straight front legs
-    G.r(21, 18, 2, 5, BROWND);
-    G.r(25, 18, 2, 5, BROWND);
+    // sweater draped over the slope (green + pink band)
+    G.r(10, 12, 12, 5, SWG);
+    G.r(14, 11, 8, 1, SWGD);  // collar along the raised front edge
+    G.r(10, 13, 12, 2, PINK);
+    G.r(10, 16, 12, 1, SWGD); // hem
 
-    // head, forward and slightly low
-    G.r(24, 8, 8, 8, OUT);
-    G.r(25, 9, 6, 6, BROWN);
-    // floppy ear
-    G.r(23, 7, 5, 9, OUT);
-    G.r(24, 8, 3, 7, BROWND);
-    // snout
-    G.r(29, 12, 4, 3, OUT);
-    G.r(29, 12, 3, 2, TAN);
-    G.r(31, 11, 2, 2, NOSE);
+    // three planted legs (feet on row 22)
+    G.r(7, 18, 2, 5, BROWND); // rear support
+    G.r(20, 18, 2, 5, BROWND);
+    G.r(24, 18, 2, 5, BROWND);
+
+    // visible hind leg lifted up and out (frame 2: 1px higher)
+    G.r(2, 16 - up, 5, 2, BROWND);  // thigh out
+    G.r(2, 18 - up, 2, 2, BROWND);  // shin in the air
+
+    // head up, facing right
+    G.r(23, 4, 8, 8, OUT);
+    G.r(24, 5, 6, 6, BROWN);
+    G.r(29, 8, 4, 4, OUT);
+    G.r(29, 9, 3, 2, TAN);
+    G.r(31, 7, 2, 2, NOSE);
+    // big floppy ear: starts at the top of the head, hangs below the jaw
+    G.r(22, 4, 6, 11, OUT);
+    G.r(23, 5, 4, 9, BROWND);
+    // cute focused face
+    G.r(27, 6, 2, 2, EYE);
+    G.p(27, 6, '#ffffff');
+    G.p(28, 5, BROWND);       // little focused brow
+    G.p(30, 11, MOUTH);       // determined mouth
+    G.p(25, 9, BLUSH);
+    G.p(26, 10, BLUSH);
+
+    // little light-yellow stream arcing down-left to the ground behind him
+    G.p(4, 18 - up, PEEL);
+    G.p(3, 20 - up, PEE);
+    G.p(2, 22 - up, PEE);
+  }
+
+  // Sitting pose: 33x24 logical grid (132x96 canvas). Butt/feet/tail on row 23.
+  // Haunches on the ground, front legs straight, chest up, head high. No poop.
+  function drawSitPose(G, frame) {
+    // tail resting on the ground behind him
+    G.r(1, 22, 4, 2, BROWND);
+    G.p(0, 23, BROWND);
+
+    // seated body: haunch on the floor, back stepping up to a vertical chest
+    G.r(4, 15, 10, 9, OUT);   // haunch (butt on the floor)
+    G.r(10, 13, 9, 11, OUT);  // mid back
+    G.r(16, 10, 9, 14, OUT);  // chest / shoulders
+    G.c(4, 15);               // rounded butt corner
+    G.r(5, 16, 8, 7, BROWN);
+    G.r(11, 14, 7, 9, BROWN);
+    G.r(17, 11, 7, 12, BROWN);
+
+    // little rear paw peeking out in front of the haunch
+    G.r(12, 22, 4, 2, BROWND);
+
+    // sweater wrapped on the seated body (green + pink stripe)
+    G.r(11, 14, 12, 6, SWG);
+    G.r(17, 11, 6, 3, SWG);   // shoulder part
+    G.r(17, 11, 6, 1, SWGD);  // collar
+    G.r(11, 16, 12, 2, PINK); // pink band
+    G.r(11, 19, 12, 1, SWGD); // hem
+
+    // front legs straight and vertical, feet on the ground
+    G.r(19, 20, 2, 4, BROWND);
+    G.r(22, 20, 2, 4, BROWND);
+
+    // head high, facing right
+    G.r(21, 2, 8, 8, OUT);
+    G.r(22, 3, 6, 6, BROWN);
+    G.r(26, 6, 5, 4, OUT);    // snout
+    G.r(27, 7, 3, 2, TAN);
+    G.r(29, 5, 2, 2, NOSE);
+    // big floppy ear: starts at the top of the head, hangs below the jaw
+    G.r(20, 2, 6, 11, OUT);
+    G.r(21, 3, 4, 9, BROWND);
 
     if (frame === 1) {
-      // embarrassed open eye
-      G.r(27, 10, 2, 2, EYE);
-      G.p(27, 10, '#ffffff');
+      // concentrating: eyes half closed + flat mouth
+      G.r(24, 5, 2, 1, EYE);
+      G.p(28, 9, MOUTH);
     } else {
-      // eyes closed (happy-closed arc) + trembling lines
-      G.p(27, 10, EYE);
-      G.p(28, 11, EYE);
-      G.p(29, 10, EYE);
-      G.r(6, 10, 1, 2, OUT);
-      G.r(10, 9, 1, 2, OUT);
+      // eyes closed arc + blush + a tiny sweat drop
+      G.p(24, 5, EYE);
+      G.p(25, 6, EYE);
+      G.p(26, 5, EYE);
+      G.p(23, 7, BLUSH);
+      G.p(24, 8, BLUSH);
+      G.p(19, 1, DROP);
+      G.p(19, 2, DROPD);
     }
-    // blush on the cheek
-    G.p(26, 12, BLUSH);
-    G.p(27, 13, BLUSH);
   }
 
   // ------------------------------------------------------------------ humans
@@ -783,6 +837,91 @@
     G.p(9, 4, '#e8912a');
   }
 
+  // 28x48 logical grid (112x192 canvas): conifer, 4 stacked triangle layers
+  function drawPine(G) {
+    // trunk first so the lowest layer overlaps its top
+    G.r(12, 36, 4, 12, TRUNK);
+    G.r(12, 36, 1, 12, TRUNKD);
+    G.p(11, 46, TRUNKD);
+    G.p(16, 46, TRUNKD);
+
+    // four stacked stepped-triangle layers of dark green, widest at the bottom
+    var layers = [
+      [1, 9, 10],   // top row, height, max width
+      [8, 10, 16],
+      [16, 11, 22],
+      [25, 12, 26]
+    ];
+    for (var i = 0; i < layers.length; i++) {
+      var y0 = layers[i][0], h = layers[i][1], mw = layers[i][2];
+      var w = 2, x = 13;
+      for (var k = 0; k < h; k++) {
+        w = Math.max(2, Math.round(mw * (k + 1) / h));
+        if (w % 2) w++;                 // even widths keep layers centered
+        x = 14 - w / 2;
+        G.r(x, y0 + k, w, 1, LEAFD);
+      }
+      // lighter tips at the bottom corners of each layer
+      G.r(x, y0 + h - 1, 2, 1, LEAFL);
+      G.r(x + w - 2, y0 + h - 1, 2, 1, LEAFL);
+    }
+    // bright tip on the very top
+    G.r(13, 0, 2, 1, LEAFL);
+  }
+
+  // 18x12 logical grid (72x48 canvas): rounded grey boulder
+  function drawRock(G) {
+    // darker outline silhouette
+    G.r(6, 2, 6, 1, STONED);
+    G.r(4, 3, 10, 1, STONED);
+    G.r(2, 4, 14, 5, STONED);
+    G.r(3, 9, 12, 1, STONED);
+    G.r(5, 10, 8, 1, STONED);
+    // grey fill
+    G.r(6, 3, 6, 1, STONE);
+    G.r(4, 4, 10, 1, STONE);
+    G.r(3, 5, 12, 3, STONE);
+    G.r(4, 8, 10, 1, STONE);
+    G.r(6, 9, 6, 1, STONE);
+    // light top highlight
+    G.r(5, 4, 4, 1, STONEL);
+    G.r(4, 5, 3, 1, STONEL);
+    G.p(6, 3, STONEL);
+    // a couple of moss pixels
+    G.p(12, 6, LEAF);
+    G.p(13, 7, LEAF);
+    G.p(11, 7, LEAFD);
+  }
+
+  // 19x16 logical grid (76x64 canvas): cut tree stump seen slightly from above
+  function drawStump(G) {
+    // bark-brown cylinder sides
+    G.r(3, 5, 13, 10, OUT);
+    G.r(4, 6, 11, 8, TRUNK);
+    G.r(5, 8, 1, 4, TRUNKD);   // bark cracks
+    G.r(9, 9, 1, 4, TRUNKD);
+    G.r(13, 8, 1, 4, TRUNKD);
+    G.r(4, 13, 11, 1, TRUNKD); // bottom shadow edge
+
+    // cut top: light tan ellipse with a darker outline
+    G.r(6, 1, 7, 1, OUT);
+    G.r(4, 2, 11, 1, OUT);
+    G.r(3, 3, 13, 2, OUT);
+    G.r(4, 5, 11, 1, OUT);
+    G.r(6, 6, 7, 1, OUT);
+    G.r(6, 2, 7, 1, MEATL);
+    G.r(4, 3, 11, 2, MEATL);
+    G.r(6, 5, 7, 1, MEATL);
+    // growth ring + pith
+    G.r(7, 2, 5, 1, MEATD);
+    G.p(5, 3, MEATD);
+    G.p(13, 3, MEATD);
+    G.p(5, 4, MEATD);
+    G.p(13, 4, MEATD);
+    G.r(7, 5, 5, 1, MEATD);
+    G.p(9, 3, MEATD);
+  }
+
   // ------------------------------------------------------------------ items
 
   // 16x16 logical grid (64x64 canvas): cooked drumstick
@@ -959,6 +1098,9 @@
     add(scene, 'tree', T(30, 43, drawTree));
     add(scene, 'bush', T(23, 16, drawBush));
     add(scene, 'flowers', T(12, 9, drawFlowers));
+    add(scene, 'pine', T(28, 48, drawPine));
+    add(scene, 'rock', T(18, 12, drawRock));
+    add(scene, 'stump', T(19, 16, drawStump));
 
     // Rickyto (brown dachshund in a green + pink striped sweater)
     add(scene, 'rickyto-idle-1', T(33, 22, function (G) { drawRicky(G, 'idle1'); }));
@@ -967,8 +1109,10 @@
     add(scene, 'rickyto-walk-2', T(33, 22, function (G) { drawRicky(G, 'walk2'); }));
     add(scene, 'rickyto-eat-1', T(33, 22, function (G) { drawRicky(G, 'eat1'); }));
     add(scene, 'rickyto-eat-2', T(33, 22, function (G) { drawRicky(G, 'eat2'); }));
-    add(scene, 'rickyto-squat-1', T(33, 23, function (G) { drawSquat(G, 1); }));
-    add(scene, 'rickyto-squat-2', T(33, 23, function (G) { drawSquat(G, 2); }));
+    add(scene, 'rickyto-pee-1', T(33, 23, function (G) { drawPeePose(G, 1); }));
+    add(scene, 'rickyto-pee-2', T(33, 23, function (G) { drawPeePose(G, 2); }));
+    add(scene, 'rickyto-sit-1', T(33, 24, function (G) { drawSitPose(G, 1); }));
+    add(scene, 'rickyto-sit-2', T(33, 24, function (G) { drawSitPose(G, 2); }));
 
     // Iri (mom): long brown hair, thin green glasses, long green sweater to the knees, red pants
     add(scene, 'iri-walk-1', T(25, 54, function (G) { drawHumanWalk(G, IRI, false); }));

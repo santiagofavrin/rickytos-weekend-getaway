@@ -24,7 +24,7 @@ const HINT_DELAY_MS = 6500;
 const BUSY_THROTTLE_MS = 900;
 
 // Frame-swap intervals for Rickyto's manual two-frame animations.
-const ANIM_INTERVAL = { idle: 450, walk: 140, eat: 180, squat: 300 };
+const ANIM_INTERVAL = { idle: 450, walk: 140, eat: 180, pee: 300, sit: 320 };
 
 // Isometric grid -> world. Returns the CENTER TOP surface point of the tile.
 function tileToWorld(col, row) {
@@ -99,40 +99,79 @@ window.GameScene = class GameScene extends Phaser.Scene {
   drawDecorations() {
     // Spread over the whole world, all outside the board diamond (verified
     // with the col/row projection: u=(x-1080)/67.2, v=(y-560)/33.6, a point
-    // is inside iff both (u+v)/2 and (v-u)/2 are in [-0.5, 11.5]).
+    // is inside iff both (u+v)/2 and (v-u)/2 are in [-0.5, 11.5]; every
+    // position below keeps col or row outside [-1, 12] for a safety margin).
+    // The cabin footprint (x 900..1260, y 260..530) is also kept clear.
     // Depth = world y (painter's order).
     const decos = [
       { key: 'cabin', x: 1080, y: 520, scale: 1.3 },
-      // Left of the board.
-      { key: 'tree', x: 140, y: 700 },
-      { key: 'tree', x: 120, y: 1250 },
-      { key: 'bush', x: 230, y: 800 },
-      { key: 'bush', x: 180, y: 1100 },
-      { key: 'flowers', x: 260, y: 620 },
-      { key: 'flowers', x: 150, y: 1420 },
-      // Right of the board.
-      { key: 'tree', x: 2020, y: 700 },
-      { key: 'tree', x: 2040, y: 1280 },
-      { key: 'bush', x: 1930, y: 800 },
-      { key: 'bush', x: 1990, y: 1120 },
-      { key: 'flowers', x: 1900, y: 640 },
-      { key: 'flowers', x: 2010, y: 1450 },
-      // Below the board.
-      { key: 'tree', x: 700, y: 1560 },
-      { key: 'tree', x: 1500, y: 1580 },
-      { key: 'bush', x: 1080, y: 1520 },
-      { key: 'flowers', x: 450, y: 1500 },
-      { key: 'flowers', x: 1700, y: 1500 },
-      // Near the top corners.
-      { key: 'tree', x: 300, y: 420 },
-      { key: 'tree', x: 1860, y: 430 },
-      { key: 'bush', x: 860, y: 400 },
-      { key: 'flowers', x: 560, y: 480 },
-      { key: 'flowers', x: 1600, y: 470 },
+      // Dense treeline along the top edge, behind the cabin.
+      { key: 'tree', x: 160, y: 430 },
+      { key: 'pine', x: 290, y: 400 },
+      { key: 'tree', x: 430, y: 445 },
+      { key: 'pine', x: 560, y: 415 },
+      { key: 'tree', x: 700, y: 440 },
+      { key: 'pine', x: 820, y: 405 },
+      { key: 'bush', x: 880, y: 470 },
+      { key: 'pine', x: 1320, y: 420 },
+      { key: 'tree', x: 1450, y: 445 },
+      { key: 'pine', x: 1580, y: 410 },
+      { key: 'tree', x: 1710, y: 435 },
+      { key: 'pine', x: 1840, y: 405 },
+      { key: 'tree', x: 1970, y: 440 },
+      { key: 'flowers', x: 760, y: 480 },
+      { key: 'flowers', x: 1420, y: 480 },
+      { key: 'tree', x: 350, y: 510 },
+      // Left of the board: a tree/stump cluster, a rock pair, gap bushes.
+      { key: 'tree', x: 600, y: 620 },
+      { key: 'pine', x: 430, y: 700 },
+      { key: 'stump', x: 545, y: 665 },
+      { key: 'bush', x: 700, y: 660 },
+      { key: 'flowers', x: 740, y: 640 },
+      { key: 'rock', x: 300, y: 780 },
+      { key: 'rock', x: 360, y: 800 },
+      { key: 'bush', x: 200, y: 880 },
+      { key: 'tree', x: 150, y: 1050 },
+      { key: 'pine', x: 280, y: 1150 },
+      { key: 'stump', x: 340, y: 1080 },
+      { key: 'flowers', x: 500, y: 1180 },
+      { key: 'tree', x: 520, y: 1300 },
+      // Right of the board: a tree/pine/stump cluster, a rock pair.
+      { key: 'tree', x: 1500, y: 640 },
+      { key: 'pine', x: 1400, y: 600 },
+      { key: 'stump', x: 1440, y: 660 },
+      { key: 'bush', x: 1620, y: 700 },
+      { key: 'flowers', x: 1560, y: 660 },
+      { key: 'rock', x: 1800, y: 800 },
+      { key: 'rock', x: 1860, y: 830 },
+      { key: 'tree', x: 1960, y: 880 },
+      { key: 'flowers', x: 2020, y: 940 },
+      { key: 'pine', x: 1900, y: 1060 },
+      { key: 'stump', x: 1850, y: 1120 },
+      { key: 'tree', x: 1760, y: 1160 },
+      { key: 'flowers', x: 1500, y: 1300 },
+      // Loose meadow strip below the board.
+      { key: 'flowers', x: 300, y: 1420 },
+      { key: 'bush', x: 480, y: 1470 },
+      { key: 'tree', x: 680, y: 1530 },
+      { key: 'flowers', x: 880, y: 1440 },
+      { key: 'rock', x: 1060, y: 1490 },
+      { key: 'flowers', x: 1240, y: 1460 },
+      { key: 'bush', x: 1440, y: 1510 },
+      { key: 'tree', x: 1640, y: 1550 },
+      { key: 'flowers', x: 1880, y: 1440 },
+      { key: 'pine', x: 1980, y: 1570 },
+      { key: 'stump', x: 620, y: 1680 },
+      { key: 'bush', x: 1330, y: 1630 },
+      { key: 'rock', x: 1520, y: 1710 },
     ];
     for (const d of decos) {
       const img = this.add.image(d.x, d.y, d.key).setOrigin(0.5, 1).setDepth(d.y);
       if (d.scale) img.setScale(d.scale);
+      // Slight random mirroring so repeated assets don't look stamped.
+      if (d.key === 'tree' || d.key === 'pine' || d.key === 'bush') {
+        img.setFlipX(Math.random() < 0.5);
+      }
     }
   }
 
@@ -211,7 +250,9 @@ window.GameScene = class GameScene extends Phaser.Scene {
     for (let i = 0; i < CHICKEN_COUNT; i++) {
       const p = tileToWorld(pool[i].col, pool[i].row);
       const rank = ranks[i];
-      const scale = 0.78 + rank * 0.16;
+      // Exponential spread so sizes are unmistakable: rank 0 -> 0.50,
+      // rank 9 -> ~2.58.
+      const scale = 0.5 * Math.pow(1.2, rank);
       const y = p.y + 12;
       const sprite = this.add.image(p.x, y, 'chicken')
         .setOrigin(0.5, 0.75).setScale(scale).setDepth(y);
@@ -583,7 +624,8 @@ window.GameScene = class GameScene extends Phaser.Scene {
     this.walkTargetChicken = null;
 
     const type = Math.random() < 0.5 ? 'pee' : 'poo';
-    this.setRickyAnim('squat');
+    // Pee: he lifts a hind leg; poo: he just sits down.
+    this.setRickyAnim(type === 'pee' ? 'pee' : 'sit');
     window.GameAudio.play(type);
 
     let drop = null;
@@ -602,20 +644,38 @@ window.GameScene = class GameScene extends Phaser.Scene {
 
     this.showBanner(type === 'pee' ? S.peeStart : S.pooStart);
 
+    let mess = null;
+    if (type === 'pee') {
+      // The puddle lands EARLY, about half a tile BEHIND him (opposite to
+      // the way he faces); he keeps peeing until the 1500ms mark.
+      this.time.delayedCall(700, () => {
+        const facingSign = this.ricky.flipX ? -1 : 1;
+        const messX = this.ricky.x - facingSign * 60;
+        const messY = this.ricky.y + 2;
+        mess = this.add.image(messX, messY, 'pee')
+          .setOrigin(0.5, 0.5)
+          .setDepth(messY - 2)
+          .setScale(0);
+        this.tweens.add({ targets: mess, scaleX: 1.35, scaleY: 1.35, duration: 300, ease: 'Back.easeOut' });
+      });
+    }
+
     this.time.delayedCall(1500, () => {
       if (drop) { this.tweens.killTweensOf(drop); drop.destroy(); }
-
-      // The mess appears: poop lands behind him, pee puddles under him.
-      const facingSign = this.ricky.flipX ? -1 : 1;
-      const messX = type === 'poo' ? this.ricky.x - 30 * facingSign : this.ricky.x;
-      const messY = this.ricky.y + 2;
-      const mess = this.add.image(messX, messY, type === 'poo' ? 'poop' : 'pee')
-        .setOrigin(0.5, type === 'poo' ? 1 : 0.5)
-        .setDepth(messY - 2)
-        .setScale(0);
-      this.tweens.add({ targets: mess, scaleX: 1.35, scaleY: 1.35, duration: 300, ease: 'Back.easeOut' });
-
       this.setRickyAnim('idle'); // input stays locked until the parent speaks
+
+      if (type === 'poo') {
+        // He stands up first; only then does the poop pop in next to him.
+        const facingSign = this.ricky.flipX ? -1 : 1;
+        const messX = this.ricky.x - facingSign * 48;
+        const messY = this.ricky.y + 2;
+        mess = this.add.image(messX, messY, 'poop')
+          .setOrigin(0.5, 1)
+          .setDepth(messY - 2)
+          .setScale(0);
+        this.tweens.add({ targets: mess, scaleX: 1.35, scaleY: 1.35, duration: 300, ease: 'Back.easeOut' });
+      }
+
       this.parentArrives(type, mess);
     });
   }
