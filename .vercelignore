@@ -1,0 +1,6 @@
+# Intermediate build artifacts (base64 sources used to generate the PNG icons)
+icons/*.b64.txt
+.git
+.factory
+.env.local
+.vercel

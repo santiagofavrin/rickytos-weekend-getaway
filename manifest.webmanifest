@@ -1,0 +1,14 @@
+{
+  "name": "El Finde de Rickyto",
+  "short_name": "Rickyto",
+  "description": "Ayudá a Rickyto a comerse todos los pollitos, del más chico al más grande.",
+  "start_url": ".",
+  "display": "fullscreen",
+  "orientation": "portrait",
+  "background_color": "#5d9c42",
+  "theme_color": "#5d9c42",
+  "icons": [
+    { "src": "icons/icon-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
